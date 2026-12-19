@@ -8,7 +8,7 @@ How the tables fit together:
 from datetime import datetime, timezone
 
 from sqlalchemy import (
-    JSON, DateTime, ForeignKey, Index, Integer, Numeric, String, Text,
+    JSON, DateTime, ForeignKey, Index, Integer, LargeBinary, Numeric, String, Text,
     UniqueConstraint, text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -29,7 +29,7 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(100))
     email: Mapped[str] = mapped_column(String(200), unique=True)
     role: Mapped[str] = mapped_column(String(30))  # one of constants.ROLES
-    password_hash: Mapped[str | None] = mapped_column(String(200))  # set in step 4
+    password_hash: Mapped[str | None] = mapped_column(String(200))  # never the password itself
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -84,7 +84,10 @@ class ArtworkVersion(Base):
     artwork_id: Mapped[int] = mapped_column(ForeignKey("artworks.id"))
     version_no: Mapped[int] = mapped_column(Integer)
     file_name: Mapped[str] = mapped_column(String(255))
-    file_path: Mapped[str] = mapped_column(String(500))
+    mime_type: Mapped[str] = mapped_column(String(50))
+    # The image itself is kept in the database (deferred: only loaded when asked for),
+    # so files survive restarts of a free host whose disk is wiped.
+    content: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
     sha256: Mapped[str] = mapped_column(String(64))  # fingerprint of the file
     uploaded_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
     uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

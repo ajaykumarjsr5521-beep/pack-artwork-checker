@@ -52,3 +52,27 @@ if __name__ == "__main__":
     init_db()
     with SessionLocal() as session:
         print(f"Seeded {seed_products(session)} products")
+
+
+DEMO_USERS = [
+    ("Dev Designer", "designer@example.com", "designer"),
+    ("Lata Design Lead", "design.lead@example.com", "design_lead"),
+    ("Brij Brand Manager", "brand@example.com", "brand_manager"),
+    ("Rhea Regulatory", "regulatory@example.com", "regulatory"),
+    ("Kabir Quality", "quality@example.com", "quality"),
+    ("Pooja Print Vendor", "print.vendor@example.com", "print_vendor"),
+    ("Arun Admin", "admin@example.com", "admin"),
+]
+
+
+def seed_users(db: Session, password: str) -> int:
+    """One demo user per role, only when there are no users yet and a password is configured."""
+    from app.models import User
+    from app.security import hash_password
+
+    if not password or db.scalar(select(User).limit(1)) is not None:
+        return 0
+    for name, email, role in DEMO_USERS:
+        db.add(User(name=name, email=email, role=role, password_hash=hash_password(password)))
+    db.commit()
+    return len(DEMO_USERS)

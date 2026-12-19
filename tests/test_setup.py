@@ -9,24 +9,25 @@ def test_health(client):
     assert client.get("/health").json() == {"status": "ok"}
 
 
-def test_all_eight_products_are_loaded(client):
-    products = client.get("/products").json()
+def test_all_eight_products_are_loaded(client, login):
+    products = client.get("/api/products", headers=login("admin")).json()
     assert [p["code"] for p in products] == ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"]
 
 
-def test_product_values_are_parsed(client):
-    p2 = client.get("/products/P2").json()
+def test_product_values_are_parsed(client, login):
+    by_code = {p["code"]: p for p in client.get("/api/products", headers=login("admin")).json()}
+    p2 = by_code["P2"]
     assert p2["name"] == "Rosemary Hair Growth Oil"
     assert p2["mrp_inr"] == 449
     assert p2["net_quantity"] == "200 ml"
     assert p2["ingredients"][0] == "Ricinus Communis (Castor) Seed Oil"
     assert len(p2["ingredients"]) == 5
     # A claim with a comma inside must stay one claim.
-    assert "Lightweight, non-sticky" in client.get("/products/P1").json()["approved_claims"]
+    assert "Lightweight, non-sticky" in by_code["P1"]["approved_claims"]
 
 
-def test_unknown_product_is_404(client):
-    assert client.get("/products/P99").status_code == 404
+def test_api_needs_login(client):
+    assert client.get("/api/products").status_code == 401
 
 
 def test_database_allows_only_one_ready_version_per_artwork(db):
@@ -38,7 +39,7 @@ def test_database_allows_only_one_ready_version_per_artwork(db):
     db.flush()
     for n in (1, 2):
         db.add(ArtworkVersion(
-            artwork_id=artwork.id, version_no=n, file_name=f"v{n}.png", file_path=f"v{n}.png",
+            artwork_id=artwork.id, version_no=n, file_name=f"v{n}.png", mime_type="image/png", content=b"x",
             sha256=str(n) * 64, uploaded_by=user.id, status=VersionStatus.READY_TO_PRINT,
         ))
     with pytest.raises(IntegrityError):
