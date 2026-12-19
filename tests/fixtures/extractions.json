@@ -1,0 +1,795 @@
+{
+  "A01": {
+    "product_name": {
+      "text": "Red Vine Face Serum",
+      "panel": "FRONT",
+      "text_height_px": 34
+    },
+    "variant": "with Resveratrol & Niacinamide",
+    "claims": [
+      "Boosts radiance",
+      "Lightweight, non-sticky",
+      "Suitable for all skin types"
+    ],
+    "net_quantity": [
+      {
+        "text": "30 ml",
+        "panel": "FRONT",
+        "text_height_px": 14
+      },
+      {
+        "text": "Net Qty: 30 ml",
+        "panel": "BACK",
+        "text_height_px": 10
+      }
+    ],
+    "mrp": {
+      "text": "MRP Rs 649.00",
+      "panel": "BACK",
+      "text_height_px": 12
+    },
+    "tax_inclusive_text": "(Inclusive of all taxes)",
+    "batch_label": "Batch No.",
+    "batch_no": "PGB2611A",
+    "mfg_date": "11/2026",
+    "expiry_label": "Use before",
+    "expiry_date": "10/2028",
+    "ingredients": [
+      "Aqua",
+      "Glycerin",
+      "Niacinamide",
+      "Vitis Vinifera (Red Vine) Extract",
+      "Resveratrol",
+      "Sodium Hyaluronate",
+      "Phenoxyethanol",
+      "Ethylhexylglycerin"
+    ],
+    "ingredients_text_height_px": 10,
+    "headings": [
+      "DIRECTIONS",
+      "INGREDIENTS",
+      "CAUTION"
+    ],
+    "directions": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+    "caution": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+    "other_text": [
+      "PILGRIM"
+    ],
+    "manufacturer_name": "Sunline Cosmetics Pvt. Ltd.",
+    "manufacturer_address": "Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+    "marketed_by": "Pilgrim (mock), 5th Floor, Sample Business Park, Andheri East, Mumbai 400069",
+    "licence_no": "MH/COS/2024/1187",
+    "customer_care_email": "care@example.com",
+    "customer_care_phone": "1800-000-0000"
+  },
+  "A02": {
+    "product_name": {
+      "text": "Rosemary Hair Growth Oil",
+      "panel": "FRONT",
+      "text_height_px": 34
+    },
+    "variant": "with Biotin & Castor Oil",
+    "claims": [
+      "Nourishes the scalp",
+      "Reduces hair breakage",
+      "Non-greasy formula"
+    ],
+    "net_quantity": [
+      {
+        "text": "200 ml",
+        "panel": "FRONT",
+        "text_height_px": 14
+      },
+      {
+        "text": "Net Qty: 200 ml",
+        "panel": "BACK",
+        "text_height_px": 10
+      }
+    ],
+    "mrp": {
+      "text": "MRP Rs 499.00",
+      "panel": "BACK",
+      "text_height_px": 12
+    },
+    "tax_inclusive_text": "(Inclusive of all taxes)",
+    "batch_label": "Batch No.",
+    "batch_no": "PGB2611A",
+    "mfg_date": "11/2026",
+    "expiry_label": "Use before",
+    "expiry_date": "10/2028",
+    "ingredients": [
+      "Ricinus Communis (Castor) Seed Oil",
+      "Rosmarinus Officinalis (Rosemary) Leaf Oil",
+      "Cocos Nucifera Oil",
+      "Biotin",
+      "Tocopherol"
+    ],
+    "ingredients_text_height_px": 10,
+    "headings": [
+      "DIRECTIONS",
+      "INGREDIENTS",
+      "CAUTION"
+    ],
+    "directions": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+    "caution": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+    "other_text": [
+      "PILGRIM"
+    ],
+    "manufacturer_name": "Sunline Cosmetics Pvt. Ltd.",
+    "manufacturer_address": "Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+    "marketed_by": "Pilgrim (mock), 5th Floor, Sample Business Park, Andheri East, Mumbai 400069",
+    "licence_no": "MH/COS/2024/1187",
+    "customer_care_email": "care@example.com",
+    "customer_care_phone": "1800-000-0000"
+  },
+  "A02_v2": {
+    "product_name": {
+      "text": "Rosemary Hair Growth Oil",
+      "panel": "FRONT",
+      "text_height_px": 34
+    },
+    "variant": "with Biotin & Castor Oil",
+    "claims": [
+      "Nourishes the scalp",
+      "Reduces hair breakage",
+      "Non-greasy formula"
+    ],
+    "net_quantity": [
+      {
+        "text": "200 ml",
+        "panel": "FRONT",
+        "text_height_px": 14
+      },
+      {
+        "text": "Net Qty: 200 ml",
+        "panel": "BACK",
+        "text_height_px": 10
+      }
+    ],
+    "mrp": {
+      "text": "MRP Rs 449.00",
+      "panel": "BACK",
+      "text_height_px": 12
+    },
+    "tax_inclusive_text": "(Inclusive of all taxes)",
+    "batch_label": "Batch No.",
+    "batch_no": "PGB2611A",
+    "mfg_date": "11/2026",
+    "expiry_label": "Use before",
+    "expiry_date": "10/2028",
+    "ingredients": [
+      "Ricinus Communis (Castor) Seed Oil",
+      "Rosmarinus Officinalis (Rosemary) Leaf Oil",
+      "Cocos Nucifera Oil",
+      "Biotin",
+      "Tocopherol"
+    ],
+    "ingredients_text_height_px": 10,
+    "headings": [
+      "DIRECTIONS",
+      "INGREDIENTS",
+      "CAUTION"
+    ],
+    "directions": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+    "caution": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+    "other_text": [
+      "PILGRIM"
+    ],
+    "manufacturer_name": "Sunline Cosmetics Pvt. Ltd.",
+    "manufacturer_address": "Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+    "marketed_by": "Pilgrim (mock), 5th Floor, Sample Business Park, Andheri East, Mumbai 400069",
+    "licence_no": "MH/COS/2024/1187",
+    "customer_care_email": "care@example.com",
+    "customer_care_phone": "1800-000-0000"
+  },
+  "A03": {
+    "product_name": {
+      "text": "10% Niacinamide Face Serum",
+      "panel": "FRONT",
+      "text_height_px": 34
+    },
+    "variant": "with Zinc",
+    "claims": [
+      "Helps reduce the look of pores",
+      "Controls excess oil",
+      "Fragrance free"
+    ],
+    "net_quantity": [],
+    "mrp": {
+      "text": "MRP Rs 549.00",
+      "panel": "BACK",
+      "text_height_px": 12
+    },
+    "tax_inclusive_text": "(Inclusive of all taxes)",
+    "batch_label": "Batch No.",
+    "batch_no": "PGB2611A",
+    "mfg_date": "11/2026",
+    "expiry_label": "Use before",
+    "expiry_date": "10/2028",
+    "ingredients": [
+      "Aqua",
+      "Niacinamide",
+      "Zinc PCA",
+      "Glycerin",
+      "Pentylene Glycol",
+      "Xanthan Gum",
+      "Phenoxyethanol"
+    ],
+    "ingredients_text_height_px": 10,
+    "headings": [
+      "DIRECTIONS",
+      "INGREDIENTS",
+      "CAUTION"
+    ],
+    "directions": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+    "caution": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+    "other_text": [
+      "PILGRIM"
+    ],
+    "manufacturer_name": "Sunline Cosmetics Pvt. Ltd.",
+    "manufacturer_address": "Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+    "marketed_by": "Pilgrim (mock), 5th Floor, Sample Business Park, Andheri East, Mumbai 400069",
+    "licence_no": "MH/COS/2024/1187",
+    "customer_care_email": "care@example.com",
+    "customer_care_phone": "1800-000-0000"
+  },
+  "A04": {
+    "product_name": {
+      "text": "Rosemary Anti Hair Fall Shampoo",
+      "panel": "FRONT",
+      "text_height_px": 34
+    },
+    "variant": "with Biotin",
+    "claims": [
+      "Strengthens hair",
+      "Reduces hair fall due to breakage",
+      "Sulphate-mild formula",
+      "Cures hair fall in 2 weeks",
+      "100% guaranteed results"
+    ],
+    "net_quantity": [
+      {
+        "text": "200 ml",
+        "panel": "FRONT",
+        "text_height_px": 14
+      },
+      {
+        "text": "Net Qty: 200 ml",
+        "panel": "BACK",
+        "text_height_px": 10
+      }
+    ],
+    "mrp": {
+      "text": "MRP Rs 399.00",
+      "panel": "BACK",
+      "text_height_px": 12
+    },
+    "tax_inclusive_text": "(Inclusive of all taxes)",
+    "batch_label": "Batch No.",
+    "batch_no": "PGB2611A",
+    "mfg_date": "11/2026",
+    "expiry_label": "Use before",
+    "expiry_date": "10/2028",
+    "ingredients": [
+      "Aqua",
+      "Sodium Laureth Sulfate",
+      "Cocamidopropyl Betaine",
+      "Rosmarinus Officinalis Leaf Extract",
+      "Biotin",
+      "Panthenol",
+      "Sodium Chloride",
+      "Sodium Benzoate"
+    ],
+    "ingredients_text_height_px": 10,
+    "headings": [
+      "DIRECTIONS",
+      "INGREDIENTS",
+      "CAUTION"
+    ],
+    "directions": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+    "caution": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+    "other_text": [
+      "PILGRIM"
+    ],
+    "manufacturer_name": "Sunline Cosmetics Pvt. Ltd.",
+    "manufacturer_address": "Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+    "marketed_by": "Pilgrim (mock), 5th Floor, Sample Business Park, Andheri East, Mumbai 400069",
+    "licence_no": "MH/COS/2024/1187",
+    "customer_care_email": "care@example.com",
+    "customer_care_phone": "1800-000-0000"
+  },
+  "A05": {
+    "product_name": {
+      "text": "Vitamin C Day Cream",
+      "panel": "FRONT",
+      "text_height_px": 34
+    },
+    "variant": "with Kakadu Plum",
+    "claims": [
+      "Brightens dull skin",
+      "Even-looking tone",
+      "For daily use"
+    ],
+    "net_quantity": [
+      {
+        "text": "50 g",
+        "panel": "FRONT",
+        "text_height_px": 14
+      },
+      {
+        "text": "Net Qty: 50 g",
+        "panel": "BACK",
+        "text_height_px": 10
+      }
+    ],
+    "mrp": {
+      "text": "MRP Rs 499.00",
+      "panel": "BACK",
+      "text_height_px": 12
+    },
+    "tax_inclusive_text": "(Inclusive of all taxes)",
+    "batch_label": "Batch No.",
+    "batch_no": "PGB2611A",
+    "mfg_date": "11/2026",
+    "expiry_label": "Use before",
+    "expiry_date": "10/2028",
+    "ingredients": [
+      "Aqua",
+      "Glycerin",
+      "Terminalia Ferdinandiana Fruit Extract",
+      "Cetearyl Alcohol",
+      "Tocopherol",
+      "Phenoxyethanol"
+    ],
+    "ingredients_text_height_px": 10,
+    "headings": [
+      "DIRECTIONS",
+      "INGREDIENTS",
+      "CAUTION"
+    ],
+    "directions": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+    "caution": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+    "other_text": [
+      "PILGRIM"
+    ],
+    "manufacturer_name": "Sunline Cosmetics Pvt. Ltd.",
+    "manufacturer_address": "Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+    "marketed_by": "Pilgrim (mock), 5th Floor, Sample Business Park, Andheri East, Mumbai 400069",
+    "licence_no": "MH/COS/2024/1187",
+    "customer_care_email": "care@example.com",
+    "customer_care_phone": "1800-000-0000"
+  },
+  "A06": {
+    "product_name": {
+      "text": "Matte Sunscreen SPF 50",
+      "panel": "FRONT",
+      "text_height_px": 34
+    },
+    "variant": "PA++++, broad spectrum",
+    "claims": [
+      "SPF 50 PA++++",
+      "No white cast",
+      "Matte finish"
+    ],
+    "net_quantity": [
+      {
+        "text": "50 g",
+        "panel": "FRONT",
+        "text_height_px": 14
+      },
+      {
+        "text": "Net Qty: 50 g",
+        "panel": "BACK",
+        "text_height_px": 10
+      }
+    ],
+    "mrp": {
+      "text": "MRP Rs 499.00",
+      "panel": "BACK",
+      "text_height_px": 12
+    },
+    "tax_inclusive_text": "(Inclusive of all taxes)",
+    "batch_label": null,
+    "batch_no": null,
+    "mfg_date": "11/2026",
+    "expiry_label": null,
+    "expiry_date": null,
+    "ingredients": [
+      "Aqua",
+      "Ethylhexyl Methoxycinnamate",
+      "Zinc Oxide",
+      "Titanium Dioxide",
+      "Glycerin",
+      "Silica",
+      "Niacinamide",
+      "Phenoxyethanol"
+    ],
+    "ingredients_text_height_px": 10,
+    "headings": [
+      "DIRECTIONS",
+      "INGREDIENTS",
+      "CAUTION"
+    ],
+    "directions": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+    "caution": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+    "other_text": [
+      "PILGRIM"
+    ],
+    "manufacturer_name": "Sunline Cosmetics Pvt. Ltd.",
+    "manufacturer_address": "Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+    "marketed_by": "Pilgrim (mock), 5th Floor, Sample Business Park, Andheri East, Mumbai 400069",
+    "licence_no": "MH/COS/2024/1187",
+    "customer_care_email": "care@example.com",
+    "customer_care_phone": "1800-000-0000"
+  },
+  "A07": {
+    "product_name": {
+      "text": "10% Niacinamde Face Serum",
+      "panel": "FRONT",
+      "text_height_px": 34
+    },
+    "variant": "with Zinc",
+    "claims": [
+      "Helps reduce the look of pores",
+      "Controls excess oil",
+      "Fragrance free"
+    ],
+    "net_quantity": [
+      {
+        "text": "30 ml",
+        "panel": "FRONT",
+        "text_height_px": 14
+      },
+      {
+        "text": "Net Qty: 30 ml",
+        "panel": "BACK",
+        "text_height_px": 10
+      }
+    ],
+    "mrp": {
+      "text": "MRP Rs 549.00",
+      "panel": "BACK",
+      "text_height_px": 12
+    },
+    "tax_inclusive_text": "(Inclusive of all taxes)",
+    "batch_label": "Batch No.",
+    "batch_no": "PGB2611A",
+    "mfg_date": "11/2026",
+    "expiry_label": "Use before",
+    "expiry_date": "10/2028",
+    "ingredients": [
+      "Aqua",
+      "Niacinamde",
+      "Zinc PCA",
+      "Glycerin",
+      "Pentylene Glycol",
+      "Xanthan Gum",
+      "Phenoxyethanol"
+    ],
+    "ingredients_text_height_px": 10,
+    "headings": [
+      "DIRECTONS",
+      "INGREDIENTS",
+      "CAUTION"
+    ],
+    "directions": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+    "caution": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+    "other_text": [
+      "PILGRIM"
+    ],
+    "manufacturer_name": "Sunline Cosmetics Pvt. Ltd.",
+    "manufacturer_address": "Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+    "marketed_by": "Pilgrim (mock), 5th Floor, Sample Business Park, Andheri East, Mumbai 400069",
+    "licence_no": "MH/COS/2024/1187",
+    "customer_care_email": "care@example.com",
+    "customer_care_phone": "1800-000-0000"
+  },
+  "A08": {
+    "product_name": {
+      "text": "Hyaluronic Moisturiser",
+      "panel": "FRONT",
+      "text_height_px": 34
+    },
+    "variant": "72-hour hydration",
+    "claims": [
+      "Long-lasting hydration",
+      "Lightweight gel-cream",
+      "Dermatologically tested"
+    ],
+    "net_quantity": [
+      {
+        "text": "50 g",
+        "panel": "FRONT",
+        "text_height_px": 14
+      },
+      {
+        "text": "Net Qty: 50 g",
+        "panel": "BACK",
+        "text_height_px": 10
+      }
+    ],
+    "mrp": {
+      "text": "MRP Rs 449.00",
+      "panel": "BACK",
+      "text_height_px": 12
+    },
+    "tax_inclusive_text": "(Inclusive of all taxes)",
+    "batch_label": "Batch No.",
+    "batch_no": "PGB2611A",
+    "mfg_date": "11/2026",
+    "expiry_label": "Use before",
+    "expiry_date": "10/2028",
+    "ingredients": [
+      "Aqua",
+      "Glycerin",
+      "Sodium Hyaluronate",
+      "Squalane",
+      "Cetearyl Alcohol",
+      "Ceramide NP",
+      "Phenoxyethanol"
+    ],
+    "ingredients_text_height_px": 10,
+    "headings": [
+      "DIRECTIONS",
+      "INGREDIENTS",
+      "CAUTION"
+    ],
+    "directions": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+    "caution": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+    "other_text": [
+      "PILGRIM"
+    ],
+    "manufacturer_name": "Sunline Cosmetics Pvt. Ltd.",
+    "manufacturer_address": "Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+    "marketed_by": "Pilgrim (mock), 5th Floor, Sample Business Park, Andheri East, Mumbai 400069",
+    "licence_no": "MH/COS/2024/1187",
+    "customer_care_email": "care@example.com",
+    "customer_care_phone": "1800-000-0000"
+  },
+  "A09": {
+    "product_name": {
+      "text": "Rosemary Hair Growth Oil",
+      "panel": "FRONT",
+      "text_height_px": 34
+    },
+    "variant": "with Biotin & Castor Oil",
+    "claims": [
+      "Nourishes the scalp",
+      "Reduces hair breakage",
+      "Non-greasy formula"
+    ],
+    "net_quantity": [
+      {
+        "text": "200 g",
+        "panel": "FRONT",
+        "text_height_px": 14
+      },
+      {
+        "text": "Net Qty: 200 g",
+        "panel": "BACK",
+        "text_height_px": 10
+      }
+    ],
+    "mrp": {
+      "text": "MRP Rs 449.00",
+      "panel": "BACK",
+      "text_height_px": 12
+    },
+    "tax_inclusive_text": "(Inclusive of all taxes)",
+    "batch_label": "Batch No.",
+    "batch_no": "PGB2611A",
+    "mfg_date": "11/2026",
+    "expiry_label": "Use before",
+    "expiry_date": "10/2028",
+    "ingredients": [
+      "Ricinus Communis (Castor) Seed Oil",
+      "Rosmarinus Officinalis (Rosemary) Leaf Oil",
+      "Cocos Nucifera Oil",
+      "Biotin",
+      "Tocopherol"
+    ],
+    "ingredients_text_height_px": 10,
+    "headings": [
+      "DIRECTIONS",
+      "INGREDIENTS",
+      "CAUTION"
+    ],
+    "directions": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+    "caution": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+    "other_text": [
+      "PILGRIM"
+    ],
+    "manufacturer_name": "Sunline Cosmetics Pvt. Ltd.",
+    "manufacturer_address": "Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+    "marketed_by": "Pilgrim (mock), 5th Floor, Sample Business Park, Andheri East, Mumbai 400069",
+    "licence_no": "MH/COS/2024/1187",
+    "customer_care_email": "care@example.com",
+    "customer_care_phone": "1800-000-0000"
+  },
+  "A10": {
+    "product_name": {
+      "text": "Korean Rice Face Wash",
+      "panel": "FRONT",
+      "text_height_px": 34
+    },
+    "variant": "with Rice Water",
+    "claims": [
+      "Gentle daily cleanser",
+      "Soap free",
+      "Leaves skin soft"
+    ],
+    "net_quantity": [
+      {
+        "text": "100 ml",
+        "panel": "FRONT",
+        "text_height_px": 14
+      },
+      {
+        "text": "Net Qty: 100 ml",
+        "panel": "BACK",
+        "text_height_px": 10
+      }
+    ],
+    "mrp": {
+      "text": "MRP Rs 349.00",
+      "panel": "BACK",
+      "text_height_px": 12
+    },
+    "tax_inclusive_text": "(Inclusive of all taxes)",
+    "batch_label": "Batch No.",
+    "batch_no": "PGB2611A",
+    "mfg_date": "11/2026",
+    "expiry_label": "Use before",
+    "expiry_date": "10/2028",
+    "ingredients": [
+      "Aqua",
+      "Sodium Cocoyl Glycinate",
+      "Oryza Sativa (Rice) Extract",
+      "Glycerin",
+      "Cocamidopropyl Betaine",
+      "Sodium Benzoate"
+    ],
+    "ingredients_text_height_px": 10,
+    "headings": [
+      "DIRECTIONS",
+      "INGREDIENTS",
+      "CAUTION"
+    ],
+    "directions": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+    "caution": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+    "other_text": [
+      "PILGRIM"
+    ],
+    "manufacturer_name": null,
+    "manufacturer_address": null,
+    "marketed_by": "Pilgrim (mock), 5th Floor, Sample Business Park, Andheri East, Mumbai 400069",
+    "licence_no": null,
+    "customer_care_email": null,
+    "customer_care_phone": null
+  },
+  "A11": {
+    "product_name": {
+      "text": "Red Vine Face Serum",
+      "panel": "FRONT",
+      "text_height_px": 34
+    },
+    "variant": "with Resveratrol & Niacinamide",
+    "claims": [
+      "Boosts radiance",
+      "Lightweight, non-sticky",
+      "Suitable for all skin types"
+    ],
+    "net_quantity": [
+      {
+        "text": "30 ml",
+        "panel": "FRONT",
+        "text_height_px": 14
+      },
+      {
+        "text": "Net Qty: 30 ml",
+        "panel": "BACK",
+        "text_height_px": 10
+      }
+    ],
+    "mrp": {
+      "text": "MRP Rs 649.00",
+      "panel": "BACK",
+      "text_height_px": 4
+    },
+    "tax_inclusive_text": null,
+    "batch_label": "Batch No.",
+    "batch_no": "PGB2611A",
+    "mfg_date": "11/2026",
+    "expiry_label": "Use before",
+    "expiry_date": "10/2028",
+    "ingredients": [
+      "Aqua",
+      "Glycerin",
+      "Niacinamide",
+      "Vitis Vinifera (Red Vine) Extract",
+      "Resveratrol",
+      "Sodium Hyaluronate",
+      "Phenoxyethanol",
+      "Ethylhexylglycerin"
+    ],
+    "ingredients_text_height_px": 10,
+    "headings": [
+      "DIRECTIONS",
+      "INGREDIENTS",
+      "CAUTION"
+    ],
+    "directions": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+    "caution": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+    "other_text": [
+      "PILGRIM"
+    ],
+    "manufacturer_name": "Sunline Cosmetics Pvt. Ltd.",
+    "manufacturer_address": "Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+    "marketed_by": "Pilgrim (mock), 5th Floor, Sample Business Park, Andheri East, Mumbai 400069",
+    "licence_no": "MH/COS/2024/1187",
+    "customer_care_email": "care@example.com",
+    "customer_care_phone": "1800-000-0000"
+  },
+  "A12": {
+    "product_name": {
+      "text": "Vitamin C Day Cream",
+      "panel": "FRONT",
+      "text_height_px": 34
+    },
+    "variant": "with Kakadu Plum",
+    "claims": [
+      "Brightens dull skin",
+      "Even-looking tone",
+      "For daily use"
+    ],
+    "net_quantity": [
+      {
+        "text": "50 g",
+        "panel": "FRONT",
+        "text_height_px": 14
+      },
+      {
+        "text": "Net Qty: 50 g",
+        "panel": "BACK",
+        "text_height_px": 10
+      }
+    ],
+    "mrp": {
+      "text": "MRP Rs 499.00",
+      "panel": "BACK",
+      "text_height_px": 12
+    },
+    "tax_inclusive_text": "(Inclusive of all taxes)",
+    "batch_label": "Batch No.",
+    "batch_no": "PGB2611A",
+    "mfg_date": "11/2026",
+    "expiry_label": "Use before",
+    "expiry_date": "10/2028",
+    "ingredients": [
+      "Aqua",
+      "Glycerin",
+      "Ascorbyl Glucoside",
+      "Terminalia Ferdinandiana Fruit Extract",
+      "Cetearyl Alcohol",
+      "Tocopherol",
+      "Phenoxyethanol"
+    ],
+    "ingredients_text_height_px": 10,
+    "headings": [
+      "DIRECTIONS",
+      "INGREDIENTS",
+      "CAUTION"
+    ],
+    "directions": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+    "caution": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+    "other_text": [
+      "PILGRIM"
+    ],
+    "manufacturer_name": "Sunline Cosmetics Pvt. Ltd.",
+    "manufacturer_address": "Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+    "marketed_by": "Pilgrim (mock), 5th Floor, Sample Business Park, Andheri East, Mumbai 400069",
+    "licence_no": "MH/COS/2024/1187",
+    "customer_care_email": "care@example.com",
+    "customer_care_phone": "1800-000-0000"
+  }
+}

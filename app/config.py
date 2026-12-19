@@ -22,3 +22,14 @@ def database_url() -> str:
     if url.startswith("postgresql://"):
         url = "postgresql+psycopg://" + url[len("postgresql://"):]
     return url
+
+
+# Vision model used to read the text on the artwork (step 3).
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
+
+# Signs login tokens. Must be a long random string in production.
+SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-me")
+
+# Password given to the demo users (one per role) when the users table is empty.
+SEED_USER_PASSWORD = os.getenv("SEED_USER_PASSWORD", "").strip()

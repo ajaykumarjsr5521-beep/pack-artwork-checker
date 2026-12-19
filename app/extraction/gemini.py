@@ -1,0 +1,137 @@
+"""Calls Google's Gemini API over HTTP to read the text on an artwork image.
+
+Kept deliberately small: one function to build the request, one to send it with retries,
+and Pydantic to check the answer has the shape we expect.
+"""
+import base64
+import json
+import time
+
+import httpx
+from pydantic import ValidationError
+
+from app.extraction.schema import ClaimMeaning, Extraction
+
+API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+RETRY_STATUS = {429, 500, 502, 503, 504}
+
+EXTRACT_PROMPT = """You are reading the text printed on a cosmetics pack artwork.
+The image shows a FRONT panel and a BACK panel side by side.
+
+Copy the text EXACTLY as printed, letter for letter. Do NOT correct spelling mistakes,
+do NOT fill in anything that is not printed, and use null or [] for anything missing.
+
+Return only JSON with these keys:
+- product_name: {text, panel, text_height_px}
+- variant: the line under the product name, or null
+- claims: list of marketing claims / bullet points
+- net_quantity: list of {text, panel, text_height_px}, one item for every place a net quantity is printed
+- mrp: {text, panel, text_height_px} for the MRP line, e.g. "MRP Rs 649.00", or null
+- tax_inclusive_text: the "inclusive of all taxes" text if printed, else null
+- batch_label, batch_no: the batch label as printed (e.g. "Batch No.") and its value
+- mfg_date: manufacturing date value as printed
+- expiry_label, expiry_date: the expiry label as printed (e.g. "Use before", "Expiry") and its value
+- manufacturer_name, manufacturer_address: only from a "Manufactured by" line
+- marketed_by: the full "Marketed by" line, if any
+- licence_no: manufacturing licence number
+- customer_care_email, customer_care_phone
+- ingredients: list of ingredient names in printed order
+- ingredients_text_height_px: height of the ingredient list letters
+- headings: list of section headings exactly as printed (e.g. "DIRECTIONS")
+- directions, caution: the text under those headings
+- other_text: list of any other text
+
+panel is "FRONT" or "BACK". text_height_px is the approximate height in pixels of the capital
+letters in this image; it is used to compare text sizes, so be consistent between items."""
+
+CLAIM_PROMPT = """A cosmetics pack makes this claim: "{claim}"
+The approved claims for this product are: {approved}
+Does the pack's claim say the same thing as one approved claim, just in different words?
+It must not promise more (stronger, faster, medical, guaranteed). Return only JSON:
+{{"same_meaning": true or false, "matches": the approved claim or null, "reason": short reason}}"""
+
+
+class ExtractionError(Exception):
+    """The model could not be reached or did not return usable data."""
+
+
+class GeminiExtractor:
+    def __init__(self, api_key: str, model: str, client: httpx.Client | None = None,
+                 max_attempts: int = 3, sleep=time.sleep):
+        if not api_key:
+            raise ExtractionError("GEMINI_API_KEY is not set")
+        self.api_key = api_key
+        self.model_name = model
+        self.client = client or httpx.Client(timeout=60)
+        self.max_attempts = max_attempts
+        self.sleep = sleep
+
+    # ---- public methods -------------------------------------------------
+    def extract(self, image: bytes, mime_type: str = "image/png") -> Extraction:
+        parts = [
+            {"text": EXTRACT_PROMPT},
+            {"inline_data": {"mime_type": mime_type, "data": base64.b64encode(image).decode()}},
+        ]
+        data = self._ask_for_json(parts)
+        try:
+            return Extraction.model_validate(data)
+        except ValidationError as e:
+            raise ExtractionError(f"Model answer had the wrong shape: {e.errors()[:3]}") from e
+
+    def same_meaning(self, claim: str, approved: list[str]) -> ClaimMeaning:
+        prompt = CLAIM_PROMPT.format(claim=claim, approved=json.dumps(approved))
+        data = self._ask_for_json([{"text": prompt}])
+        try:
+            return ClaimMeaning.model_validate(data)
+        except ValidationError as e:
+            raise ExtractionError(f"Model answer had the wrong shape: {e.errors()[:3]}") from e
+
+    # ---- HTTP with retries ---------------------------------------------
+    def _ask_for_json(self, parts: list[dict]) -> dict:
+        body = {
+            "contents": [{"parts": parts}],
+            # Ask for JSON only, and no randomness, so the same image gives the same answer.
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0},
+        }
+        last_error = ""
+        for attempt in range(1, self.max_attempts + 1):
+            try:
+                resp = self.client.post(
+                    API_URL.format(model=self.model_name),
+                    headers={"x-goog-api-key": self.api_key},  # key in a header, never in the URL
+                    json=body,
+                )
+            except httpx.HTTPError as e:  # timeout, connection reset, DNS...
+                last_error = f"network error: {e}"
+            else:
+                if resp.status_code == 200:
+                    return self._parse(resp.json())
+                last_error = f"HTTP {resp.status_code}: {resp.text[:200]}"
+                if resp.status_code not in RETRY_STATUS:
+                    break  # a 400 or 403 will not fix itself; don't retry
+            if attempt < self.max_attempts:
+                self.sleep(2 ** (attempt - 1))  # wait 1s, then 2s
+        raise ExtractionError(f"Gemini request failed after {attempt} attempt(s): {last_error}")
+
+    @staticmethod
+    def _parse(payload: dict) -> dict:
+        try:
+            text = payload["candidates"][0]["content"]["parts"][0]["text"]
+        except (KeyError, IndexError, TypeError) as e:
+            raise ExtractionError("Model returned no text (possibly blocked)") from e
+        text = text.strip()
+        if text.startswith("```"):  # tolerate ```json fences
+            text = text.strip("`").removeprefix("json").strip()
+        try:
+            return json.loads(text)
+        except json.JSONDecodeError as e:
+            raise ExtractionError("Model returned text that is not valid JSON") from e
+
+
+def get_extractor():
+    """The extractor the app uses. None when no key is configured: checks then fail with a clear message."""
+    from app.config import GEMINI_API_KEY, GEMINI_MODEL
+
+    if not GEMINI_API_KEY:
+        return None
+    return GeminiExtractor(GEMINI_API_KEY, GEMINI_MODEL)
