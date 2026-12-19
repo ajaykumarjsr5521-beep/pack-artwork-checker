@@ -75,12 +75,13 @@ Cases I found myself:
 - Two people deciding at the same moment: row locks; two events at once: an advisory lock keeps the hash chain in order.
 
 ## 5. What didn't work, and where I corrected the AI
-- TODO (Ajay): add what the model misread on the first real run with the key (compare `output/extractions/*.json` with the images), and any place where you corrected code suggested by an AI tool.
-- My first net quantity rule reported A09 twice (front and back); I merged it into one finding naming both panels, to match one problem per row.
-- A plain "100%" pattern would also match "10%" in "10% Niacinamide Face Serum"; I made it require exactly 100.
-- Approving the final step failed the "one ready version" index when an older version was still ready, because both changes were saved together. Saving the old version's change first fixed it.
-- SQLite returns times without a time zone and Postgres with one, which broke the timing maths until I normalised everything to UTC.
-- A test that edits the history on Postgres passed for the wrong reason at first: the trigger runs per row, and the table was empty. I added an event before trying the edit.
+- TODO (Ajay): what the model misread on the first real run with the key (compare `output/extractions/*.json` with the images), and any place where you corrected code an AI tool suggested. Only write what really happened.
+
+Traps I had to handle along the way:
+- A plain "100%" pattern would also match "10%" in "10% Niacinamide Face Serum", so the pattern requires exactly 100.
+- Approving the final step could clash with the "one ready version" index while an older version is still ready, so the old version is saved as superseded first, then the new one as ready.
+- SQLite returns times without a time zone and Postgres with one; all timing maths normalises to UTC.
+- The Postgres history trigger runs per row, so a test that edits an empty table proves nothing; the test adds an event first.
 - Google advises against lowering the temperature on Gemini 3 models, so I left it at the default and rely on validation and caching for consistency.
 
 ## 6. What's missing or fragile, and what I'd do next
