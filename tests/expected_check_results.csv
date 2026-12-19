@@ -1,0 +1,21 @@
+artwork,error_type,detail
+A01,NONE,
+A02,MRP_MISMATCH,"[Rule 1.3] Back panel shows MRP Rs 499.00, product master (P2) says 449"
+A03,MISSING_NET_QUANTITY,"[Rule 1.2] No net quantity on the front or back panel, product master (P3) says 30 ml"
+A04,MEDICAL_CLAIM,"[Rule 3.2] Front claim 'Cures hair fall in 2 weeks' uses the banned word 'cures'"
+A04,ABSOLUTE_CLAIM,"[Rule 3.3] Front claim '100% guaranteed results' uses the banned words '100%' and 'guaranteed'"
+A04,UNAPPROVED_CLAIM,"[Rule 3.1] Front claims 'Cures hair fall in 2 weeks' and '100% guaranteed results' are not in the approved claims for P7"
+A05,INGREDIENT_MISSING,"[Rule 1.11] 'Ascorbyl Glucoside' (3rd in the P8 master list) is missing from the ingredient list"
+A06,MISSING_BATCH_NO,[Rule 1.5] No 'Batch No.' on the back panel
+A06,MISSING_EXPIRY,[Rule 1.7] No 'Use before' or 'Expiry' date on the back panel
+A07,SPELLING_ERROR,"[Rule 2.2 / 1.1] Product name on the front reads '10% Niacinamde Face Serum', master (P3) is '10% Niacinamide Face Serum'"
+A07,SPELLING_ERROR,[Rule 2.2] Ingredient 'Niacinamde' should be 'Niacinamide'
+A07,SPELLING_ERROR,[Rule 2.2] Section heading 'DIRECTONS' should be 'DIRECTIONS'
+A08,NONE,
+A09,NET_QUANTITY_WRONG_UNIT,"[Rule 1.2] Net quantity is '200 g' on the front and back; an oil is a liquid and master (P2) says 200 ml"
+A10,MISSING_MANUFACTURER,[Rule 1.8] No manufacturer name and address (only a 'Marketed by' line is shown)
+A10,MISSING_LICENCE_NO,[Rule 1.9] No manufacturing licence number
+A10,MISSING_CUSTOMER_CARE,[Rule 1.10] No customer care email or phone
+A11,TEXT_TOO_SMALL,[Rule 2.1] 'MRP Rs 649.00' is printed far smaller than the ingredient list text
+A11,MISSING_TAX_INCLUSIVE,[Rule 1.4] 'Inclusive of all taxes' is missing next to the MRP
+A12,NONE,
