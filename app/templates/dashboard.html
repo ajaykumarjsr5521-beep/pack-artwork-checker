@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Waiting on you</h1>
+{% if queue %}
+<table><tr><th>Artwork</th><th>Version</th><th>Your step</th><th>Your turn since</th></tr>
+{% for q in queue %}<tr><td><a href="/artworks/{{ q.artwork }}">{{ q.artwork }}</a></td><td>v{{ q.version_no }}</td>
+<td>Step {{ q.step_no }}</td><td>{{ q.waiting_since|ist }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">Nothing is waiting on you.</p>{% endif %}
+
+{% if can_upload %}
+<h2>Upload artwork</h2>
+<form class="card" method="post" action="/upload" enctype="multipart/form-data">
+  <div class="row">
+    <label>Artwork code (use an existing code to upload a new version)<br><input type="text" name="code" placeholder="A02" required></label>
+    <label>Title (optional)<br><input type="text" name="title" placeholder="Rosemary Hair Growth Oil"></label>
+    <label>Image (PNG, JPEG or WebP, up to 10 MB)<br><input type="file" name="file" accept="image/png,image/jpeg,image/webp" required></label>
+  </div>
+  <p><button>Upload and check</button></p>
+</form>
+{% endif %}
+
+<h2>All artworks</h2>
+<p class="muted"><a href="/api/export/check_results.csv">Download check report (CSV, latest version of each artwork)</a></p>
+<table><tr><th>Artwork</th><th>Product</th><th>Latest</th><th>Status</th><th>Waiting on</th><th>Since</th><th>Ready version</th></tr>
+{% for a in artworks %}<tr>
+<td><a href="/artworks/{{ a.code }}">{{ a.code }}</a><br><span class="muted">{{ a.title }}</span></td>
+<td>{{ a.product or "Not matched" }}</td><td>v{{ a.latest_version }}</td>
+<td><span class="pill {{ a.latest_status }}">{{ a.latest_status|label }}</span></td>
+<td>{{ a.waiting_on|label }}</td><td>{{ a.waiting_since|ist }}</td>
+<td>{% if a.ready_version %}v{{ a.ready_version }}{% endif %}</td></tr>
+{% else %}<tr><td colspan="7" class="muted">No artwork yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}

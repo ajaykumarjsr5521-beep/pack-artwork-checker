@@ -155,3 +155,14 @@ def test_check_reuses_earlier_reading_of_same_file(client, login, fake_extractor
     upload(client, designer, "A01", "A01_Red_Vine_Face_Serum.png")
     upload(client, designer, "COPY", "A01_Red_Vine_Face_Serum.png")
     assert fake_extractor.calls == 1
+
+
+def test_screens_load(client, login):
+    r = client.post("/login", data={"email": "designer@example.com", "password": "test-password"}, follow_redirects=False)
+    assert r.status_code == 303
+    client.cookies.set("session", r.cookies["session"])
+    upload(client, login("designer"), "A04", "A04_Rosemary_Anti_Hair_Fall_Shampoo.png")
+    assert "Upload artwork" in client.get("/").text
+    page = client.get("/artworks/A04").text
+    assert "MEDICAL_CLAIM" in page and "3.2" in page
+    assert "History intact" in client.get("/audit").text

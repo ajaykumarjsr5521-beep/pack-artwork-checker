@@ -5,7 +5,7 @@ from fastapi import Depends, FastAPI
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app import api
+from app import api, web
 from app.config import SEED_USER_PASSWORD
 from app.db import SessionLocal, get_db
 from app.seed import seed_products, seed_users
@@ -24,6 +24,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Pack Artwork Checker", version="1.0.0", lifespan=lifespan)
 app.include_router(api.router)
+app.include_router(web.router)
 
 
 @app.get("/health")

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>History check</h1>
+<div class="card">
+{% if result.ok %}<p><span class="pill DONE">History intact</span> All {{ result.events }} events match their fingerprints and are in an unbroken chain.</p>
+{% else %}<p><span class="pill FAILED">History changed</span> The chain breaks at event {{ result.broken_at }}: {{ result.reason }}.</p>{% endif %}
+<p class="muted">Each event stores a SHA-256 fingerprint of itself and of the event before it. Editing or deleting any past event breaks every fingerprint after it. In Postgres, edits and deletes are also blocked outright.</p>
+</div>
+{% endblock %}

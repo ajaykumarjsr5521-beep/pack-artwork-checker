@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ artwork.code }} · Pack Artwork Checker{% endblock %}
+{% block content %}
+<h1>{{ artwork.code }}: {{ artwork.title }}</h1>
+<p>Product: {{ artwork.product or "not matched to the product master" }} ·
+  {% if artwork.ready_version %}<span class="pill READY_TO_PRINT">Version {{ artwork.ready_version }} is ready to print</span>
+  {% else %}No version is ready to print yet{% endif %}
+  {% if artwork.waiting_on %} · Waiting on: <b>{{ artwork.waiting_on|label }}</b> since {{ artwork.waiting_since|ist }}{% endif %}</p>
+
+{% if can_upload %}
+<form method="post" action="/upload" enctype="multipart/form-data" class="card">
+  <input type="hidden" name="code" value="{{ artwork.code }}">
+  <b>Upload a new version</b> (approvals restart from step 1):
+  <input type="file" name="file" accept="image/png,image/jpeg,image/webp" required> <button>Upload</button>
+</form>
+{% endif %}
+
+{% for v in versions %}
+<div class="card">
+  <h2 style="margin-top:0">Version {{ v.version_no }} <span class="pill {{ v.status }}">{{ v.status|label }}</span></h2>
+  <p class="muted">Uploaded by {{ v.uploaded_by }} on {{ v.uploaded_at|ist }} · {{ v.file_name }} ·
+    <a href="/api/versions/{{ v.id }}/report.csv">Check report (CSV)</a>
+    {% if v.seconds_upload_to_ready is not none %} · Upload to ready: {{ v.seconds_upload_to_ready|duration }}{% endif %}</p>
+  <div class="row">
+    <div><a href="/api/versions/{{ v.id }}/file" target="_blank"><img class="art" src="/api/versions/{{ v.id }}/file" alt="Artwork version {{ v.version_no }}"></a></div>
+    <div>
+      <h3>Automated check</h3>
+      {% if not v.check or v.check.status == "RUNNING" %}<p><span class="pill RUNNING">Running</span> Refresh in a few seconds.</p>
+      {% elif v.check.status == "FAILED" %}<p><span class="pill FAILED">Check failed</span> {{ v.check.error }}<br>
+        <span class="muted">Please check this version by eye. Approving needs a comment.</span></p>
+      {% else %}
+        {% set errors = v.check.findings|selectattr("severity", "equalto", "ERROR")|list %}
+        <p>{% if errors %}<span class="pill ERROR">{{ errors|length }} problem{{ "s" if errors|length != 1 }}</span>
+           {% else %}<span class="pill DONE">No problems found</span>{% endif %}
+           <span class="muted">Read by {{ v.check.model }}; rules applied by code. Findings guide reviewers, they don't approve anything.</span></p>
+        {% if v.check.findings %}
+        <table><tr><th>Rule</th><th>Problem</th><th>Where</th><th>Detail</th></tr>
+        {% for f in v.check.findings %}<tr><td>{{ f.rule_id }}</td>
+          <td><span class="pill {{ f.severity }}">{{ f.error_type }}</span></td><td>{{ f.panel|label }}</td><td>{{ f.detail }}</td></tr>{% endfor %}
+        </table>{% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <h3>Approvals</h3>
+  <table><tr><th>Step</th><th>Role</th><th>Status</th><th>By</th><th>Comment</th><th>Turn started</th><th>Time taken</th></tr>
+  {% for s in v.steps %}<tr><td>{{ s.step_no }}</td><td>{{ s.role|label }}</td><td><span class="pill {{ s.status }}">{{ s.status|label }}</span></td>
+    <td>{{ s.decided_by or "" }}</td><td>{{ s.comment or "" }}</td><td>{{ s.activated_at|ist }}</td>
+    <td>{% if s.seconds_taken is not none %}{{ s.seconds_taken|duration }}{% elif s.seconds_waiting is not none %}waiting {{ s.seconds_waiting|duration }}{% endif %}</td></tr>{% endfor %}
+  </table>
+
+  {% set active = v.steps|selectattr("status", "equalto", "ACTIVE")|first %}
+  {% if active and active.role == user.role and v.uploaded_by_id != user.id %}
+  <div class="row" style="margin-top:12px">
+    <form method="post" action="/versions/{{ v.id }}/approve"><textarea name="comment" rows="2" placeholder="Comment (required if there are open problems)"></textarea><button>Approve as {{ user.role|label }}</button></form>
+    <form method="post" action="/versions/{{ v.id }}/reject"><textarea name="comment" rows="2" placeholder="What needs to change (required)" required></textarea><button class="reject">Reject and send back to design</button></form>
+  </div>
+  {% elif active and v.uploaded_by_id == user.id %}<p class="muted">You uploaded this version, so you can't approve it.</p>
+  {% elif active %}<p class="muted">It is the {{ active.role|label|lower }}'s turn.</p>{% endif %}
+</div>
+{% endfor %}
+
+<h2>History</h2>
+<p class="muted">Every event is saved once and never edited. <a href="/audit">Check the history hasn't been changed</a>.</p>
+<table><tr><th>When</th><th>Version</th><th>What happened</th><th>By</th><th>Details</th></tr>
+{% for e in history|reverse %}<tr><td>{{ e.at|ist }}</td><td>{% if e.version_no %}v{{ e.version_no }}{% endif %}</td><td>{{ e.action|label }}</td><td>{{ e.by }}</td>
+<td class="muted">{% for k, val in e.payload.items() if k not in ("sha256",) %}{{ k|label }}: {{ val }}{% if not loop.last %} · {% endif %}{% endfor %}</td></tr>{% endfor %}
+</table>
+{% endblock %}

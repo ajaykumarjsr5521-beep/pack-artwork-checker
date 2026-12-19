@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Pack Artwork Checker{% endblock %}</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; color: #1d1d1f; background: #f6f5f2; }
+  header { background: #233; color: #fff; padding: 10px 24px; display: flex; gap: 20px; align-items: center; }
+  header a { color: #fff; text-decoration: none; font-weight: 600; }
+  header .who { margin-left: auto; font-size: 14px; }
+  main { max-width: 1150px; margin: 0 auto; padding: 20px 24px 60px; }
+  h1 { font-size: 22px; } h2 { font-size: 18px; margin-top: 28px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; font-size: 14px; }
+  th, td { border-bottom: 1px solid #e3e1dc; padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #efede8; }
+  .card { background: #fff; border: 1px solid #e3e1dc; border-radius: 8px; padding: 16px; margin: 14px 0; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; background: #e5e5e5; }
+  .READY_TO_PRINT, .APPROVED, .DONE { background: #d6f0dc; color: #135c26; }
+  .CHANGES_REQUESTED, .REJECTED, .FAILED, .ERROR { background: #fbdcdc; color: #8a1c1c; }
+  .IN_REVIEW, .ACTIVE, .CHECKING, .RUNNING { background: #fff0c2; color: #6b4e00; }
+  .WARNING { background: #fde9cf; color: #7a4300; }
+  .SUPERSEDED, .CANCELLED, .WAITING { background: #ececec; color: #555; }
+  .msg { background: #e3f3e6; padding: 10px; border-radius: 6px; } .err { background: #fbe3e3; padding: 10px; border-radius: 6px; }
+  .muted { color: #666; font-size: 13px; }
+  img.art { max-width: 100%; border: 1px solid #ddd; }
+  textarea, input[type=text], input[type=email], input[type=password] { width: 100%; padding: 7px; box-sizing: border-box; }
+  button { padding: 7px 14px; border-radius: 6px; border: 1px solid #355; background: #355; color: #fff; cursor: pointer; }
+  button.reject { background: #a33; border-color: #a33; }
+  .row { display: flex; gap: 18px; flex-wrap: wrap; } .row > * { flex: 1 1 320px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="/">Pack Artwork Checker</a>
+  {% if user %}<a href="/audit">History check</a><a href="/docs">API</a>
+  <span class="who">{{ user.name }} · {{ user.role|label }}
+    <form method="post" action="/logout" style="display:inline"><button style="padding:3px 8px">Log out</button></form></span>{% endif %}
+</header>
+<main>
+  {% if msg %}<p class="msg">{{ msg }}</p>{% endif %}
+  {% if err %}<p class="err">{{ err }}</p>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>
