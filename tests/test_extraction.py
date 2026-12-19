@@ -29,6 +29,22 @@ def test_reads_valid_answer_and_sends_key_in_header():
     assert seen["key"] == "test-key" and "test-key" not in seen["url"]
 
 
+def test_records_token_usage_and_thinking_level():
+    seen = {}
+
+    def handler(request):
+        seen["body"] = json.loads(request.content)
+        reply = gemini_reply({"claims": []})
+        reply["usageMetadata"] = {"promptTokenCount": 1500, "candidatesTokenCount": 700, "totalTokenCount": 2200}
+        return httpx.Response(200, json=reply)
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    ex = GeminiExtractor("k", "m", client=client, thinking_level="low")
+    ex.extract(b"x")
+    assert seen["body"]["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "low"}
+    assert ex.last_usage["promptTokenCount"] == 1500
+
+
 def test_retries_on_503_then_succeeds():
     calls = []
 

@@ -34,6 +34,7 @@ def run_check(db: Session, version: ArtworkVersion) -> CheckRun:
         run.model_name = extractor.model_name
         data = cached_extraction(db, version.sha256, extractor.model_name)
         extraction = Extraction.model_validate(data) if data else extractor.extract(version.content, version.mime_type)
+        tokens = {} if data else dict(getattr(extractor, "last_usage", {}) or {})
 
         products = db.scalars(select(Product)).all()
         product, issues = run_rules(extraction, products, claim_checker=extractor)
@@ -47,8 +48,8 @@ def run_check(db: Session, version: ArtworkVersion) -> CheckRun:
         run.status = "DONE"
         errors = sum(1 for i in issues if i.severity == "ERROR")
         audit.record(db, "CHECK_COMPLETED", artwork_id=version.artwork_id, version_id=version.id,
-                     payload={"check_run_id": run.id, "errors": errors,
-                              "warnings": len(issues) - errors, "product": product.code if product else None})
+                     payload={"check_run_id": run.id, "errors": errors, "warnings": len(issues) - errors,
+                              "product": product.code if product else None, "cached": bool(data), "tokens": tokens})
     except Exception as e:  # any failure: say so clearly, and let humans review by eye
         db.rollback()
         run = db.get(CheckRun, run.id)

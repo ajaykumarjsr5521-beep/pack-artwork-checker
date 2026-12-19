@@ -57,11 +57,13 @@ class ExtractionError(Exception):
 
 class GeminiExtractor:
     def __init__(self, api_key: str, model: str, client: httpx.Client | None = None,
-                 max_attempts: int = 3, sleep=time.sleep):
+                 max_attempts: int = 3, sleep=time.sleep, thinking_level: str = ""):
         if not api_key:
             raise ExtractionError("GEMINI_API_KEY is not set")
         self.api_key = api_key
         self.model_name = model
+        self.thinking_level = thinking_level
+        self.last_usage: dict = {}  # token counts of the last call, for the cost estimate
         self.client = client or httpx.Client(timeout=60)
         self.max_attempts = max_attempts
         self.sleep = sleep
@@ -88,11 +90,12 @@ class GeminiExtractor:
 
     # ---- HTTP with retries ---------------------------------------------
     def _ask_for_json(self, parts: list[dict]) -> dict:
-        body = {
-            "contents": [{"parts": parts}],
-            # Ask for JSON only, and no randomness, so the same image gives the same answer.
-            "generationConfig": {"responseMimeType": "application/json", "temperature": 0},
-        }
+        # Ask for JSON only. Temperature stays at the model's default: Google advises against
+        # lowering it on Gemini 3 models (it can cause looping).
+        config: dict = {"responseMimeType": "application/json"}
+        if self.thinking_level:
+            config["thinkingConfig"] = {"thinkingLevel": self.thinking_level}
+        body = {"contents": [{"parts": parts}], "generationConfig": config}
         last_error = ""
         for attempt in range(1, self.max_attempts + 1):
             try:
@@ -105,7 +108,11 @@ class GeminiExtractor:
                 last_error = f"network error: {e}"
             else:
                 if resp.status_code == 200:
-                    return self._parse(resp.json())
+                    payload = resp.json()
+                    usage = payload.get("usageMetadata") or {}
+                    self.last_usage = {k: usage.get(k) for k in ("promptTokenCount", "candidatesTokenCount",
+                                                                 "thoughtsTokenCount", "totalTokenCount")}
+                    return self._parse(payload)
                 last_error = f"HTTP {resp.status_code}: {resp.text[:200]}"
                 if resp.status_code not in RETRY_STATUS:
                     break  # a 400 or 403 will not fix itself; don't retry
@@ -130,8 +137,8 @@ class GeminiExtractor:
 
 def get_extractor():
     """The extractor the app uses. None when no key is configured: checks then fail with a clear message."""
-    from app.config import GEMINI_API_KEY, GEMINI_MODEL
+    from app.config import GEMINI_API_KEY, GEMINI_MODEL, GEMINI_THINKING_LEVEL
 
     if not GEMINI_API_KEY:
         return None
-    return GeminiExtractor(GEMINI_API_KEY, GEMINI_MODEL)
+    return GeminiExtractor(GEMINI_API_KEY, GEMINI_MODEL, thinking_level=GEMINI_THINKING_LEVEL)

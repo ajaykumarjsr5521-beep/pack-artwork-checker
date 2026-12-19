@@ -1,0 +1,24 @@
+# Render blueprint: one free web service. Secrets are entered in Render's dashboard, not here.
+services:
+  - type: web
+    name: pack-artwork-checker
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: GEMINI_THINKING_LEVEL
+        value: low
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SEED_USER_PASSWORD
+        sync: false

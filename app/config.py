@@ -26,7 +26,10 @@ def database_url() -> str:
 
 # Vision model used to read the text on the artwork (step 3).
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
+# How much the model "thinks" before answering. Reading a label needs little, and less is faster and
+# cheaper. Set to empty to leave it to the model's default (for models without this setting).
+GEMINI_THINKING_LEVEL = os.getenv("GEMINI_THINKING_LEVEL", "low").strip()
 
 # Signs login tokens. Must be a long random string in production.
 SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-me")
