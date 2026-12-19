@@ -15,24 +15,35 @@ def split_list(value: str) -> list[str]:
     return [item.strip() for item in value.split(";") if item.strip()]
 
 
+def read_products_csv(csv_path=DATA_DIR / "product_master.csv") -> list[dict]:
+    """Reads the CSV into plain dicts with the same field names as the Product table."""
+    with open(csv_path, newline="", encoding="utf-8") as f:
+        return [
+            {
+                "code": row["product_code"].strip(),
+                "name": row["product_name"].strip(),
+                "variant": row["variant"].strip(),
+                "net_quantity": row["net_quantity"].strip(),
+                "mrp_inr": Decimal(row["mrp_inr"]),
+                "ingredients": split_list(row["ingredients_in_order"]),
+                "approved_claims": split_list(row["approved_claims"]),
+            }
+            for row in csv.DictReader(f)
+        ]
+
+
 def seed_products(db: Session, csv_path=DATA_DIR / "product_master.csv") -> int:
     """Insert new products and update existing ones by code. Returns how many rows were read."""
-    count = 0
-    with open(csv_path, newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            product = db.scalar(select(Product).where(Product.code == row["product_code"]))
-            if product is None:
-                product = Product(code=row["product_code"])
-                db.add(product)
-            product.name = row["product_name"].strip()
-            product.variant = row["variant"].strip()
-            product.net_quantity = row["net_quantity"].strip()
-            product.mrp_inr = Decimal(row["mrp_inr"])
-            product.ingredients = split_list(row["ingredients_in_order"])
-            product.approved_claims = split_list(row["approved_claims"])
-            count += 1
+    rows = read_products_csv(csv_path)
+    for row in rows:
+        product = db.scalar(select(Product).where(Product.code == row["code"]))
+        if product is None:
+            product = Product(code=row["code"])
+            db.add(product)
+        for field, value in row.items():
+            setattr(product, field, value)
     db.commit()
-    return count
+    return len(rows)
 
 
 if __name__ == "__main__":
