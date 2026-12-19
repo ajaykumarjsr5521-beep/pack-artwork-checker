@@ -1,59 +1,121 @@
 # BUILD_LOG
 
 Track: 03, Pack artwork checker
-Live link: <url>
-Repo: <url>
+Live link: TODO
+Repo: TODO
 
 ## 1. The problem and who I designed for
-<The problem in my own words. Who the user is and what they need to get done.>
+Before a pack goes to print, five teams check its artwork by eye and pass files around on WhatsApp and email. Three things go wrong: nobody is sure which file is final, each round takes days because people don't know it's their turn, and one missing mandatory detail (net quantity, MRP, manufacturer address) can stop a whole printed batch.
+
+I designed for two kinds of user:
+- **Reviewers** (design lead, brand, regulatory, quality, print vendor). They need to see within seconds what is wrong and where, see whose turn it is, and act in one click.
+- **Whoever is accountable later** (a regulator, a manager after a recall). They need a history they can trust: which version was approved, by whom, when, with what comment.
+
+The tool never replaces a reviewer. The automated check finds problems; only the five people can make a version ready to print.
 
 ## 2. How the system works
 ```
-<input / upload> --> <API (FastAPI)> --> <rules + AI step> --> <database>
-                                   \--> <third-party API over HTTP>
-<UI> <-- <API>
+ Designer uploads image ──> FastAPI (/api, screens) ──> workflow.py: new version, 5 steps, audit event
+                                     │
+                                     └─ background task: checking.py
+                                           ├─ Gemini API (HTTP): image -> structured fields (JSON)
+                                           └─ rules.py (plain Python): fields vs rules.md + product master
+                                                  -> findings, each with rule id and panel
+ Reviewers ──> approve / reject ──> workflow.py (role, order, uploader, comment checks)
+                                     ──> Postgres (Supabase): versions, steps, findings, audit_events (hash chain)
+ Anyone ──> history, timings, CSV report, /audit chain check
 ```
-<Two or three sentences on how data flows between the parts.>
+An upload returns at once. The check runs straight after, reading the image with Gemini and then applying the rules, and step 1 becomes active. Each decision is checked on the server, saved, and written to the append-only history in the same transaction.
 
 ## 3. Key decisions
 | Decision | Options considered | What I picked and why |
 |---|---|---|
 | Write an answer key before any code | Build first and eyeball output; let a model make the key | A hand-made key for A01-A12 (`tests/expected_check_results.csv`) is the only fair way to count catches, misses and false alarms |
+| AI reads, code decides | AI judges the whole label; OCR plus rules only | The model is good at reading a designed label but can be wrong or inconsistent. Fixed rules are repeatable, testable and explain themselves, so pass or fail is always code. AI is used for reading, and for one judgement a rule can't make: whether a claim means the same as an approved one (3.1) |
+| Gemini Flash over HTTP | OpenAI vision, Tesseract OCR, Google Cloud Vision OCR | Reads text and returns structured JSON in one call, has a free tier, and copes with layout. Plain OCR gives text but not which text is the MRP or the batch number |
+| Model returns text heights for rule 2.1 | OCR bounding boxes; skip 2.1 | One call gives both. Sizes are estimates, so I flag only when MRP or net quantity is under 80% of the ingredient text height |
+| Find the product by closest name match | Exact name match; ask the uploader to pick the product | A misspelled name (A07) still finds P3, and the misspelling is reported. An unknown product gets PRODUCT_NOT_IN_MASTER and the general rules still run |
 | One CSV row per problem | One row per broken rule | A reviewer fixes problems, not rules; duplicates look like false alarms. The detail names every rule involved |
-| Backend: FastAPI (Python) | Django, Node/Express | Small, fast to build, automatic API docs at /docs, and Python is best for the image and text work |
-| Database: Postgres on Supabase, SQLite locally | MongoDB, Firebase, SQLite only | The data is relational (artwork, versions, steps, findings). Postgres gives partial unique indexes and triggers, which I use for two hard rules. SQLite keeps tests fast and offline |
-| Create tables on startup | Alembic migrations | Fewer moving parts for a weekend build; I'd switch to Alembic once the schema has to change on a live database |
+| Backend: FastAPI (Python) | Django, Node/Express | Small, fast to build, automatic API docs at /docs, and Python suits the image and text work |
+| Database: Postgres on Supabase, SQLite locally | MongoDB, Firebase, SQLite only | The data is relational (artwork, versions, steps, findings). Postgres gives partial unique indexes and triggers, which I use for two hard rules. SQLite keeps tests fast and offline; the same tests also pass on Postgres |
+| Images stored in the database | Local disk; Supabase Storage or S3 | Free hosts wipe their disk on restart. Artworks are about 100 KB, so a database column is simplest and durable. At scale I'd move to object storage |
 | "Only one ready version" enforced by the database | Check it only in Python | A partial unique index refuses a second READY_TO_PRINT version even if a bug or a race slips past the code |
-| Audit log append-only, by trigger plus hash chain | Normal table; or a separate logging service | The trigger stops edits in Postgres; the hash chain lets anyone verify nothing was changed, even by someone with database access |
-| All five approval steps created when a version is uploaded | Create each step only when the previous one finishes | The whole chain is visible from the start, and "how long did each step take" is just decided_at minus activated_at | | |
+| History: append-only trigger plus hash chain | Normal table; soft deletes; external log service | The trigger stops edits in Postgres; the hash chain lets anyone verify nothing was changed, even by someone with database access |
+| All five steps created at upload | Create each step when the previous finishes | Everyone sees the whole chain and who is next; timings are decided_at minus activated_at |
+| Findings don't block approval, but approving over them needs a comment | Block approval until clean; ignore findings | The tool supports people, it doesn't overrule them (a finding can be a false alarm). The comment makes an override visible in the history |
+| Check runs in the background after upload | Run it inside the upload request | The model call can take several seconds; the upload answers at once and the page shows "running" |
+| Cache readings by file fingerprint (SHA-256) | Always call the model | The same file is never paid for twice, and results stay consistent |
+| Uploading the identical file again is refused | Allow it | A new version must change something; otherwise approvals restart for nothing |
+| A ready version stays ready until a newer one is approved | Supersede it at upload | It may already be printing; it is replaced only when its replacement has all five approvals |
+| Server-rendered screens (Jinja) | React single-page app | Fewer moving parts and no separate deploy; the same workflow functions serve the screens and the API |
+| Login with signed tokens and PBKDF2 passwords | OAuth, Supabase Auth, JWT library | Standard library only and easy to explain. Demo users per role so reviewers can test permissions |
+| Tables created on startup | Alembic migrations | Fewer moving parts for a weekend build; I'd switch to Alembic once there is live data |
 
 ## 4. Cases I handle
 From the brief:
--
+- Every mandatory declaration in rules 1.1 to 1.12, legibility 2.1, spelling 2.2, claims 3.1 to 3.3, each finding naming its rule and panel.
+- An artwork I haven't seen: nothing is hard-coded per artwork; the product is matched by name.
+- Full review: reject with comment, new version restarts approvals, approve through all five, history with who, when, comments and time per step.
+- Permissions: wrong role or out of order is refused; the uploader can't approve their own version (checked by user, not just role); reviewers can't upload.
+- Never ready to print without all five approvals; only one ready version per artwork.
+
 Cases I found myself:
--
+- MRP written "MRP Rs 449.00", "₹449" or "MRP Rs. 1,299" all compare as numbers; "Rs 449" without "MRP" is a format error.
+- Net quantity in the wrong unit for the product type (an oil in g, A09), litres and kg converted, front and back panels disagreeing.
+- "10% Niacinamide" is not a "100%" claim.
+- Expiry not after the manufacturing date; dates as "11/2026" or "Nov 2026".
+- A "Marketed by" address doesn't count as the manufacturer address (A10); manufacturer address without a PIN code.
+- Only one of email or phone for customer care: a warning (the rule prefers both).
+- Ingredient misspelled vs missing vs extra vs out of order are told apart.
+- Section headings misspelled (A07 "DIRECTONS").
+- A claim that rewords an approved claim is shown as a warning for a human to confirm, not silently passed.
+- Directions that don't fit the product ("drops", "scalp" on a day cream): a warning, since no numbered rule covers it.
+- The model fails, times out or returns broken JSON: retried twice with backoff, then the check is marked failed with the reason, and the version still goes to review by eye (approving then needs a comment).
+- Non-image or oversized uploads, and the same file uploaded again.
+- Two people deciding at the same moment: row locks; two events at once: an advisory lock keeps the hash chain in order.
 
 ## 5. What didn't work, and where I corrected the AI
--
+- TODO (Ajay): add what the model misread on the first real run with the key (compare `output/extractions/*.json` with the images), and any place where you corrected code suggested by an AI tool.
+- My first net quantity rule reported A09 twice (front and back); I merged it into one finding naming both panels, to match one problem per row.
+- A plain "100%" pattern would also match "10%" in "10% Niacinamide Face Serum"; I made it require exactly 100.
+- Approving the final step failed the "one ready version" index when an older version was still ready, because both changes were saved together. Saving the old version's change first fixed it.
+- SQLite returns times without a time zone and Postgres with one, which broke the timing maths until I normalised everything to UTC.
+- A test that edits the history on Postgres passed for the wrong reason at first: the trigger runs per row, and the table was empty. I added an event before trying the edit.
+- Google advises against lowering the temperature on Gemini 3 models, so I left it at the default and rely on validation and caching for consistency.
 
 ## 6. What's missing or fragile, and what I'd do next
--
+- **Text size (2.1)** relies on the model's estimate of letter height. Next: OCR word boxes for a measured size.
+- **Spelling (2.2)** relies on the model copying text exactly; a model can quietly "fix" a typo. The prompt forbids it and the A07 result shows whether it held. Next: a second OCR pass to cross-check.
+- **Reworded claims (3.1)** are an AI judgement, so they are warnings for a human, never a pass on their own.
+- **Notifications**: the dashboard shows "waiting on you", but nobody is emailed. Next: an email when a step becomes someone's turn, and a reminder after a day.
+- **Background checks** run inside the web process; if it restarts mid-check, the version stays "checking" until someone re-runs it (`POST /api/versions/{id}/check`). Next: a job queue.
+- **Users**: demo users only; no screen to add users, reset passwords or limit login attempts.
+- **Schema changes** need Alembic once there's real data.
+- Free hosting sleeps when idle, so the first request is slow.
 
 ## 7. Rough running cost
-- AI API spend per run: <amount>
-- Hosting and database: free tier
-- Estimated monthly cost at <volume>: <amount>
+- Gemini `gemini-3.8-flash` (Google's price page, Dec 2026): $0.75 per 1M input tokens and $3.75 per 1M output tokens until 31 Dec 2026, then $1.50 and $7.50. There is also a free tier, which covers this project.
+- One check is roughly 2,000 to 3,000 input tokens (image plus prompt) and 1,000 to 2,000 output tokens, so about $0.005 to $0.01 per artwork (well under ₹1). The app records the real token counts of each check in its history; TODO (Ajay): replace this estimate with the measured numbers after the first run.
+- A re-check of the same file costs nothing (cached).
+- Hosting (Render) and database (Supabase): free tier.
+- At 1,000 artwork checks a month: about $5 to $10 a month for the model, at the 2027 prices roughly double.
 
 ## Assumptions
+- The image of an artwork shows the front and back panels together, as in the data.
 - The directions text "Apply 2-3 drops on clean skin or scalp" is on every artwork, including correct ones, and no numbered rule covers it. I show it as a warning, not an error.
 - Variant lines from the product master ("PA++++, broad spectrum", "72-hour hydration") are not claims.
+- A claim that uses a banned word is also an unapproved claim (3.1), unless the product master approves it.
+- Findings guide reviewers but don't block them; approving over open findings needs a comment.
+- The design lead is a reviewer for designers' uploads; if the design lead uploads, someone else in that role must approve step 1.
 
 ## Work log
 ### Sat 19 Dec
 - Read the brief and rules; checked all 13 artworks by hand and wrote the answer key (17 problems in 9 artworks; A01, A08, A12 and A02_v2 clean).
-- Set up the FastAPI app, settings from environment variables, database tables, product seeding from the CSV and the first tests.
-- Tested the schema on a local Postgres: the second READY_TO_PRINT version is refused, and UPDATE or DELETE on audit_events raises an error.
+- Set up the FastAPI app, settings from environment variables, database tables, product seeding and the first tests. Tested the schema on a local Postgres.
+- Gemini client with retries, JSON validation and tests against a fake server.
+- Rule engine, one function per rule; all 13 recorded readings match the answer key.
+- Login, five-step approval workflow, background checks, hash-chained history, API and screens. 45 tests pass on SQLite and on Postgres.
 ### Sun 20 Dec
--
+- TODO (Ajay)
 ### Mon 21 Dec
--
+- TODO (Ajay)
