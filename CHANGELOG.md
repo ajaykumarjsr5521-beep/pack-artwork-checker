@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-20
+### Added
+- Fallback models (`GEMINI_FALLBACK_MODELS`) when the main Gemini model stays overloaded.
+- `python -m app.export_results` re-uses readings saved by earlier runs; `--fresh` reads again.
+
+### Changed
+- Retries: up to 4 attempts with 2/4/8 s backoff, honouring Retry-After; 2-minute read timeout.
+
 ## [1.1.0] - 2026-12-20
 ### Added
 - Specs: constitution, spec with numbered requirements and acceptance criteria, plan, data model, tasks, traceability, API contract with a drift test.

@@ -9,7 +9,7 @@
 | FR-011 finding fields | `test_rules.py::test_every_issue_names_a_rule` |
 | FR-012 product matching | `test_rules.py::test_misspelled_name_still_finds_the_product`, `test_unknown_product_is_reported_and_generic_rules_still_run` |
 | FR-013 rules | `test_rules.py::test_matches_answer_key[*]`, `test_rupee_symbol_is_accepted`, `test_quantities_and_dates`, `test_expiry_before_manufacture_is_caught`, `test_front_and_back_quantity_must_agree_without_master`, `test_ten_percent_is_not_a_hundred_percent_claim`, `test_reworded_claim_is_a_warning_when_ai_agrees`, `test_banned_claim_is_never_sent_to_ai` |
-| FR-014 retries and failure | `test_extraction.py::test_retries_on_503_then_succeeds`, `test_does_not_retry_on_400`, `test_invalid_json_is_a_clear_error`, `test_wrong_shape_is_a_clear_error`, `test_workflow.py::test_unseen_artwork_does_not_crash` |
+| FR-014 retries and failure | `test_extraction.py::test_retries_on_503_then_succeeds`, `test_does_not_retry_on_400`, `test_invalid_json_is_a_clear_error`, `test_wrong_shape_is_a_clear_error`, `test_waits_as_long_as_retry_after_says`, `test_falls_back_to_next_model_when_main_model_stays_busy`, `test_no_fallback_for_a_bad_request`, `test_overloaded_everywhere_is_a_clear_error`, `test_workflow.py::test_unseen_artwork_does_not_crash` |
 | FR-015 cache | `test_workflow.py::test_check_reuses_earlier_reading_of_same_file` |
 | FR-016 answer key | `test_rules.py::test_matches_answer_key[*]` (13 cases) |
 | FR-020 five steps in order | `test_workflow.py::test_full_review_of_a02` |

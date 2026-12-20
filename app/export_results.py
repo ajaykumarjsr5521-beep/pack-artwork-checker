@@ -83,8 +83,11 @@ def main() -> int:
                 rows.append([code, "CHECK_FAILED", str(e)])
                 continue
             # Saved so I can see exactly what the model read, and so a re-run doesn't pay again.
-            record = {"sha256": hashlib.sha256(image).hexdigest(), "model": extractor.last_model,
-                      "extraction": extraction.model_dump()}
+            record = {
+                "sha256": hashlib.sha256(image).hexdigest(),
+                "model": extractor.last_model,
+                "extraction": extraction.model_dump(),
+            }
             saved.write_text(json.dumps(record, indent=2, ensure_ascii=False))
         _, issues = run_rules(extraction, products, claim_checker=extractor)
         rows += rows_for_findings(code, issues)
