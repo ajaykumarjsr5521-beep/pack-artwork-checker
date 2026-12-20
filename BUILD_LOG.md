@@ -83,7 +83,13 @@ Cases I found myself:
 - Unsafe production settings stop the app at start, with a clear message.
 
 ## 5. What didn't work, and where I corrected the AI
-- TODO (Ajay): what the model misread on the first real run with the key (compare `output/extractions/*.json` with the images), and any place where you corrected code an AI tool suggested. Only write what really happened.
+What the model got wrong on the real runs (compared field by field with my hand-typed readings in `tests/fixtures/extractions.json`):
+- **It folded nearby text into fields.** The MRP came back as "MRP Rs 649.00 (Inclusive of all taxes)", the phone as "1800-000-0000 (Mon-Sat, 10am-6pm)", and labels with a trailing colon. The parsers pull out the number or date and ignore the rest, so no rule fired wrongly.
+- **It dropped the "Net Qty:" label** on the back-panel quantity (A02, A07, A09, A11), returning "200 ml" twice. The quantity rules compare values, not labels, so the result was still right.
+- **It added full stops** to the last ingredient ("Phenoxyethanol.") and **split one product name over two lines** (A04). Names are compared after trimming punctuation and spaces.
+- **It did not fix the planted typo**: A07's "Niacinamde" came back exactly as printed, which is what the spelling rule depends on.
+- **The first full run hit Google's capacity limits**: A09 and A10 got HTTP 503 "overloaded" and A11 timed out. I added longer back-off that honours Retry-After, a 2-minute read timeout, a fallback model, and reuse of saved readings, then re-ran: 17 of 17 expected problems, 0 extra findings.
+- **The first live upload (A02) showed a false spelling error.** The main model was busy, the fallback model read the brand logo into the name ("PILGRIM Rosemary Hair Growth Oil"), and the name rule called that a misspelling. The real problem on that pack (MRP Rs 499 against 449 in the master) was caught. Fix: the prompt now asks for the name without the brand, and the rule ignores a leading brand word, with a test.
 
 Traps I had to handle along the way:
 - A plain "100%" pattern would also match "10%" in "10% Niacinamide Face Serum", so the pattern requires exactly 100.
@@ -104,10 +110,10 @@ Traps I had to handle along the way:
 
 ## 7. Rough running cost
 - Gemini `gemini-3.8-flash` (Google's price page, Dec 2026): $0.75 per 1M input tokens and $3.75 per 1M output tokens until 31 Dec 2026, then $1.50 and $7.50. There is also a free tier, which covers this project.
-- One check is roughly 2,000 to 3,000 input tokens (image plus prompt) and 1,000 to 2,000 output tokens, so about $0.005 to $0.01 per artwork (well under ₹1). The app records the real token counts of each check in its history; TODO (Ajay): replace this estimate with the measured numbers after the first run.
+- Measured on the live A02 check: 1,517 input tokens (image plus prompt) and 675 output tokens. At the prices above that is about $0.004 per artwork (well under ₹1), about $0.007 at the 2027 prices. The app records the token counts of every check in its history.
 - A re-check of the same file costs nothing (cached).
 - Hosting (Render) and database (Supabase): free tier.
-- At 1,000 artwork checks a month: about $5 to $10 a month for the model, at the 2027 prices roughly double.
+- At 1,000 artwork checks a month: about $4 a month for the model, about $7.50 at the 2027 prices.
 
 ## Assumptions
 - The image of an artwork shows the front and back panels together, as in the data.
@@ -128,6 +134,9 @@ Traps I had to handle along the way:
 - Wrote the specs (constitution, requirements with acceptance criteria, plan, data model, tasks, traceability) and worked through the rest in phases against them.
 - Code quality: ruff, mypy, pre-commit; CI with tests on SQLite and Postgres (90% coverage).
 - Alembic migrations; validated settings; request IDs, JSON logs, security headers, login throttling; "your turn" emails; Docker image and Compose. 62 tests.
-- TODO (Ajay): add what you did today: getting the key, the first real run, deploying.
+- Got a Gemini key and ran all 12 artworks for real: 17 of 17 expected problems caught, 0 extra. Hardened the client against overload errors on the way (retries, Retry-After, fallback model, saved readings).
+- Deployed: Supabase Postgres (session pooler) and a Render web service built from the Dockerfile. The first deploy failed because the environment variables were not set, so the app fell back to SQLite. With `APP_ENV=production` set, it refuses to start without a database URL, so that mistake shows at once.
+- First live test: uploaded A02, the check found the MRP mismatch, and I fixed the brand-name false alarm it also raised. Added `scripts/approve_chain.py` to run the five approvals for demos.
+- TODO (Ajay): confirm A02 reached Ready to print on the live app and how long it took from upload.
 ### Mon 21 Dec
-- TODO (Ajay)
+- TODO (Ajay): add Monday's work (demo video, submission).
