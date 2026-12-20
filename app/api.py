@@ -6,8 +6,8 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import audit, checking, reports, throttle, views, workflow
-from app.constants import StepStatus
+from app import audit, checking, notify, reports, throttle, views, workflow
+from app.constants import StepStatus, VersionStatus
 from app.db import get_db
 from app.deps import current_user
 from app.models import ApprovalStep, Artwork, ArtworkVersion, Product, User
@@ -141,8 +141,16 @@ def rerun_check(version_id: int, db: Session = Depends(get_db), user: User = Dep
 
 
 @router.post("/versions/{version_id}/approve")
-def approve(version_id: int, body: DecisionIn, db: Session = Depends(get_db), user: User = Depends(current_user)):
+def approve(
+    version_id: int,
+    body: DecisionIn,
+    background: BackgroundTasks,
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
+):
     version = run_or_http(workflow.approve, db, version_id, user, body.comment)
+    if version.status == VersionStatus.IN_REVIEW:  # the next step is now active: tell them
+        background.add_task(notify.notify_active_step, version.id)
     return views.version_view(db, version, views.user_names(db))
 
 

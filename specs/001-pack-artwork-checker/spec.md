@@ -59,14 +59,14 @@ Pack artwork is reviewed by design, brand, regulatory, quality and the print ven
 ### Access and notifications
 - **FR-040** Users log in with email and password. Roles: designer, design_lead, brand_manager, regulatory, quality, print_vendor, admin. Admin can view everything and re-run checks but cannot approve.
 - **FR-041** Demo users (one per role) are created on first start when `SEED_USER_PASSWORD` is set.
-- **FR-042** When a step becomes active, users with that role are notified by email if email is configured; otherwise the event is logged. Notification failures never block the workflow. *(Phase 4)*
+- **FR-042** When a step becomes active, users with that role are notified by email if email is configured; otherwise the event is logged. Notification failures never block the workflow. Each notification (sent or failed) is recorded in the history.
 
 ## 5. Non-functional requirements
-- **NFR-001 Security:** secrets only in environment variables; salted PBKDF2 passwords; signed, expiring tokens; HttpOnly SameSite cookies; repeated failed logins are throttled; security headers on every response. *(throttling and headers: Phase 3)*
+- **NFR-001 Security:** secrets only in environment variables; salted PBKDF2 passwords; signed, expiring tokens; HttpOnly SameSite cookies; repeated failed logins are throttled; security headers on every response; production refuses unsafe settings.
 - **NFR-002 Speed:** a check result is visible within a minute of upload (target under 30 seconds).
 - **NFR-003 Cost:** a check costs under ₹1 of model usage; free tiers for hosting and database.
-- **NFR-004 Quality:** automated tests for every FR; CI runs lint, type checks and tests on SQLite and Postgres for every push. *(CI: Phase 1)*
-- **NFR-005 Operability:** schema changes through versioned migrations; structured logs with a request ID; health and readiness endpoints. *(Phases 2-3)*
+- **NFR-004 Quality:** automated tests for every FR; CI runs lint, type checks and tests on SQLite and Postgres for every push.
+- **NFR-005 Operability:** schema changes through versioned migrations; structured logs with a request ID; health and readiness endpoints.
 - **NFR-006 Portability:** runs locally with SQLite, with Docker Compose and Postgres, or on Render + Supabase. *(Docker: Phase 5)*
 - **NFR-007 Usability:** a reviewer can use it without training: clear status labels, whose turn it is, and only the actions they are allowed to take.
 

@@ -120,10 +120,11 @@ def upload_version(
     return version
 
 
-def start_review(db: Session, version: ArtworkVersion) -> None:
-    """Called once the automated check has finished (or failed): it is now step 1's turn."""
+def start_review(db: Session, version: ArtworkVersion) -> bool:
+    """Called once the automated check has finished (or failed): it is now step 1's turn.
+    Returns True if step 1 was activated (so someone should be told)."""
     if version.status != VersionStatus.CHECKING:
-        return  # superseded while the check was running
+        return False  # superseded while the check was running, or a re-check
     version.status = VersionStatus.IN_REVIEW
     first = version.steps[0]
     first.status, first.activated_at = StepStatus.ACTIVE, utcnow()
@@ -134,6 +135,7 @@ def start_review(db: Session, version: ArtworkVersion) -> None:
         version_id=version.id,
         payload={"step_no": 1, "role": first.role},
     )
+    return True
 
 
 # ------------------------------------------------------------------ decisions

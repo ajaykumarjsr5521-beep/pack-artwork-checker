@@ -10,8 +10,9 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import audit, checking, throttle, views, workflow
+from app import audit, checking, notify, throttle, views, workflow
 from app.api import my_queue
+from app.constants import VersionStatus
 from app.db import get_db
 from app.deps import COOKIE, optional_user
 from app.models import Artwork, ArtworkVersion, User
@@ -157,32 +158,41 @@ def artwork_page(
 
 
 def _decide(fn, version_id: int, user: User | None, db: Session, comment: str):
+    """Returns (redirect, version or None if the decision was refused)."""
     if user is None:
-        return back("/login")
+        return back("/login"), None
     try:
         version = fn(db, version_id, user, comment)
     except workflow.WorkflowError as e:
         db.rollback()
         found = db.get(ArtworkVersion, version_id)
-        return back(f"/artworks/{found.artwork.code}" if found else "/", err=e.message)
-    return back(
+        return back(f"/artworks/{found.artwork.code}" if found else "/", err=e.message), None
+    redirect = back(
         f"/artworks/{version.artwork.code}",
         msg=f"Recorded: version {version.version_no} is now {label(version.status).lower()}",
     )
+    return redirect, version
 
 
 @router.post("/versions/{version_id}/approve")
 def approve(
-    version_id: int, comment: str = Form(""), db: Session = Depends(get_db), user: User | None = Depends(optional_user)
+    version_id: int,
+    background: BackgroundTasks,
+    comment: str = Form(""),
+    db: Session = Depends(get_db),
+    user: User | None = Depends(optional_user),
 ):
-    return _decide(workflow.approve, version_id, user, db, comment)
+    response, version = _decide(workflow.approve, version_id, user, db, comment)
+    if version is not None and version.status == VersionStatus.IN_REVIEW:  # the next step is now active
+        background.add_task(notify.notify_active_step, version.id)
+    return response
 
 
 @router.post("/versions/{version_id}/reject")
 def reject(
     version_id: int, comment: str = Form(""), db: Session = Depends(get_db), user: User | None = Depends(optional_user)
 ):
-    return _decide(workflow.reject, version_id, user, db, comment)
+    return _decide(workflow.reject, version_id, user, db, comment)[0]
 
 
 # ---------------------------------------------------------------- audit

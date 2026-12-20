@@ -3,7 +3,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import audit, workflow
+from app import audit, notify, workflow
 from app.db import SessionLocal
 from app.extraction.gemini import ExtractionError, get_extractor
 from app.extraction.schema import Extraction
@@ -88,8 +88,10 @@ def run_check(db: Session, version: ArtworkVersion) -> CheckRun:
         )
     run.finished_at = utcnow()
     log_event("check finished", version_id=version.id, status=run.status, error=run.error)
-    workflow.start_review(db, version)
+    activated = workflow.start_review(db, version)
     db.commit()
+    if activated:
+        notify.notify_active_step(version.id)
     return run
 
 

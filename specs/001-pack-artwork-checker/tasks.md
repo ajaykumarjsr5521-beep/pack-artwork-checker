@@ -43,14 +43,14 @@ Status: [x] done · [ ] to do. Each task names the requirements it serves.
 - [x] 2.3 Test: migrated schema matches the models
 
 ## Phase 3: Hardening (NFR-001, NFR-005)
-- [ ] 3.1 pydantic-settings with validation; refuse default secret in production
-- [ ] 3.2 Structured logs with request ID; readiness endpoint
-- [ ] 3.3 Throttle repeated failed logins
-- [ ] 3.4 Security headers
+- [x] 3.1 pydantic-settings with validation; refuse default secret in production
+- [x] 3.2 Structured logs with request ID; readiness endpoint
+- [x] 3.3 Throttle repeated failed logins
+- [x] 3.4 Security headers
 
 ## Phase 4: Notifications (FR-042)
-- [ ] 4.1 Email the active role when a step becomes active (Resend API, optional), never blocking
-- [ ] 4.2 Tests with a mock HTTP transport
+- [x] 4.1 Email the active role when a step becomes active (Resend API, optional), never blocking
+- [x] 4.2 Tests with a mock HTTP transport
 
 ## Phase 5: Containers (NFR-006)
 - [ ] 5.1 Dockerfile (slim, non-root, healthcheck)

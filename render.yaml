@@ -24,3 +24,9 @@ services:
         generateValue: true
       - key: SEED_USER_PASSWORD
         sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: NOTIFY_FROM
+        sync: false

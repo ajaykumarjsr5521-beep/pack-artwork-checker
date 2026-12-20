@@ -30,3 +30,4 @@
 | NFR-001 security headers | `test_hardening.py::test_every_response_has_request_id_and_security_headers`, `test_docs_page_still_loads_without_csp` |
 | NFR-001 login throttling | `test_hardening.py::test_repeated_failed_logins_are_throttled`, `test_successful_login_clears_failures` |
 | NFR-005 request IDs, readiness | `test_hardening.py::test_every_response_has_request_id_and_security_headers`, `test_unsafe_request_id_is_replaced`, `test_ready_reports_schema_revision` |
+| FR-042 notifications | `test_notify.py` (6 tests: email on check, next role after approval, uploader excluded, log-only mode, failure never blocks, screen approval notifies once) |

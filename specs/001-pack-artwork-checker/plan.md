@@ -12,7 +12,7 @@ API clients (/api, /docs)┼─> FastAPI app
                          │     │    ├─ extraction/gemini.py   HTTP call to Gemini, retries, schema validation
                          │     │    └─ rules.py              one function per rule
                          │     ├─ audit.py                hash-chained events, verification
-                         │     └─ notify.py               "your turn" emails (Phase 4)
+                         │     └─ notify.py               "your turn" emails via Resend, never blocking
                          └─> Postgres (Supabase) / SQLite for tests
 ```
 Layers: HTTP (api/web) -> services (workflow, checking, audit) -> data (SQLAlchemy models). Services never import FastAPI, so they are testable directly and the same functions serve both API and screens.
@@ -28,7 +28,7 @@ Layers: HTTP (api/web) -> services (workflow, checking, audit) -> data (SQLAlche
 | Settings | pydantic-settings, validated at startup | os.getenv |
 | UI | Server-rendered Jinja2 | React SPA |
 | Auth | PBKDF2 + HMAC-signed tokens (stdlib) | OAuth/SSO, JWT library |
-| Email | Resend REST API, optional (Phase 4) | SMTP, SendGrid |
+| Email | Resend REST API, optional; log-only without a key | SMTP, SendGrid |
 | Quality | pytest, ruff (lint + format), mypy, pre-commit, GitHub Actions (Phase 1) | flake8 + black + isort |
 | Runtime | Render free web service; Docker image (Phase 5) | Railway, Fly.io |
 
