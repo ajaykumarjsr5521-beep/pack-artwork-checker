@@ -137,6 +137,6 @@ Traps I had to handle along the way:
 - Got a Gemini key and ran all 12 artworks for real: 17 of 17 expected problems caught, 0 extra. Hardened the client against overload errors on the way (retries, Retry-After, fallback model, saved readings).
 - Deployed: Supabase Postgres (session pooler) and a Render web service built from the Dockerfile. The first deploy failed because the environment variables were not set, so the app fell back to SQLite. With `APP_ENV=production` set, it refuses to start without a database URL, so that mistake shows at once.
 - First live test: uploaded A02, the check found the MRP mismatch, and I fixed the brand-name false alarm it also raised. Added `scripts/approve_chain.py` to run the five approvals for demos.
-- TODO (Ajay): confirm A02 reached Ready to print on the live app and how long it took from upload.
+- Ran the five approvals on A02 v1 with the script: Ready to print, 15 minutes from upload (check done in 3 minutes, approvals 13 minutes later).
 ### Mon 21 Dec
 - TODO (Ajay): add Monday's work (demo video, submission).
