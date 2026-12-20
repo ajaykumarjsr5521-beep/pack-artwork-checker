@@ -5,7 +5,7 @@ import hmac
 import secrets
 import time
 
-from app.config import SECRET_KEY
+from app.config import settings
 
 ITERATIONS = 200_000
 TOKEN_HOURS = 12
@@ -27,7 +27,7 @@ def verify_password(password: str, stored: str | None) -> bool:
 
 
 def _sign(message: str) -> str:
-    return hmac.new(SECRET_KEY.encode(), message.encode(), hashlib.sha256).hexdigest()
+    return hmac.new(settings.secret_key.encode(), message.encode(), hashlib.sha256).hexdigest()
 
 
 def make_token(user_id: int) -> str:

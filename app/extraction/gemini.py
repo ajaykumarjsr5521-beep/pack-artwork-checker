@@ -147,8 +147,10 @@ class GeminiExtractor:
 
 def get_extractor():
     """The extractor the app uses. None when no key is configured: checks then fail with a clear message."""
-    from app.config import GEMINI_API_KEY, GEMINI_MODEL, GEMINI_THINKING_LEVEL
+    from app.config import settings
 
-    if not GEMINI_API_KEY:
+    if not settings.gemini_api_key:
         return None
-    return GeminiExtractor(GEMINI_API_KEY, GEMINI_MODEL, thinking_level=GEMINI_THINKING_LEVEL)
+    return GeminiExtractor(
+        settings.gemini_api_key, settings.gemini_model, thinking_level=settings.gemini_thinking_level
+    )

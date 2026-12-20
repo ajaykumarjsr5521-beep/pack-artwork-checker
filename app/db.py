@@ -3,9 +3,9 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-from app.config import database_url
+from app.config import settings
 
-DATABASE_URL = database_url()
+DATABASE_URL = settings.sqlalchemy_url()
 IS_SQLITE = DATABASE_URL.startswith("sqlite")
 
 engine = create_engine(

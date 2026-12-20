@@ -14,6 +14,7 @@ os.environ["DATABASE_URL"] = os.getenv("TEST_DATABASE_URL") or f"sqlite:///{TEST
 os.environ["SEED_USER_PASSWORD"] = "test-password"
 os.environ["SECRET_KEY"] = "test-secret"
 os.environ["GEMINI_API_KEY"] = ""
+os.environ["APP_ENV"] = "test"
 sys.path.insert(0, str(HERE.parent))
 
 ARTWORKS = HERE.parent / "data" / "artworks"
@@ -62,8 +63,11 @@ def client(fake_extractor):
     from fastapi.testclient import TestClient
     from sqlalchemy import text
 
+    from app import throttle
     from app.db import Base, engine
     from app.main import app
+
+    throttle.reset()
 
     # Start every test from an empty database; startup then runs the migrations.
     Base.metadata.drop_all(engine)
