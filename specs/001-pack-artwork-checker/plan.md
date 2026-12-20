@@ -25,7 +25,7 @@ Layers: HTTP (api/web) -> services (workflow, checking, audit) -> data (SQLAlche
 | Migrations | Alembic, run on every start | create_all at startup (v1, replaced) |
 | Vision | Gemini Flash over REST (`httpx`) | OpenAI vision, Cloud Vision OCR, Tesseract |
 | Validation | Pydantic v2 | manual dict checks |
-| Settings | pydantic-settings (Phase 3) | os.getenv |
+| Settings | pydantic-settings, validated at startup | os.getenv |
 | UI | Server-rendered Jinja2 | React SPA |
 | Auth | PBKDF2 + HMAC-signed tokens (stdlib) | OAuth/SSO, JWT library |
 | Email | Resend REST API, optional (Phase 4) | SMTP, SendGrid |
@@ -50,7 +50,7 @@ Full table with reasons: `BUILD_LOG.md`, section 3. The load-bearing ones:
 - Any unexpected error in a check -> FAILED check, review continues (FR-014).
 
 ## Security
-See NFR-001. Server-side permission checks (FR-021, FR-022); file sniffing (FR-003); key in header, not URL; parameterised queries via ORM.
+See NFR-001. Production refuses a default or short SECRET_KEY and a missing Postgres URL. Failed logins are throttled per email and address (in memory, one server). Every response carries X-Request-ID and security headers (CSP, nosniff, frame denial, HSTS on HTTPS). Server-side permission checks (FR-021, FR-022); file sniffing (FR-003); key in header, not URL; parameterised queries via ORM.
 
 ## Testing strategy
 - Unit: rules on recorded readings (`tests/fixtures/extractions.json`) against the answer key; extractor against a mock HTTP transport.

@@ -26,3 +26,7 @@
 | FR-040/041 login, roles | `conftest.py::login`, `test_setup.py::test_api_needs_login`, `test_workflow.py::test_reviewers_cannot_upload` |
 | NFR-001 key not in URL | `test_extraction.py::test_reads_valid_answer_and_sends_key_in_header` |
 | NFR-005 migrations match models | `test_migrations.py::test_migrations_create_every_table`, `test_models_and_migrations_agree` |
+| NFR-001 production settings validated | `test_hardening.py::test_production_refuses_default_secret_and_missing_database`, `test_production_accepts_safe_settings` |
+| NFR-001 security headers | `test_hardening.py::test_every_response_has_request_id_and_security_headers`, `test_docs_page_still_loads_without_csp` |
+| NFR-001 login throttling | `test_hardening.py::test_repeated_failed_logins_are_throttled`, `test_successful_login_clears_failures` |
+| NFR-005 request IDs, readiness | `test_hardening.py::test_every_response_has_request_id_and_security_headers`, `test_unsafe_request_id_is_replaced`, `test_ready_reports_schema_revision` |

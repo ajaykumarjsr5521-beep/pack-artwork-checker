@@ -1,12 +1,12 @@
 """JSON API. Every route that changes something checks permissions in workflow.py."""
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import PlainTextResponse, Response
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import audit, checking, reports, views, workflow
+from app import audit, checking, reports, throttle, views, workflow
 from app.constants import StepStatus
 from app.db import get_db
 from app.deps import current_user
@@ -50,10 +50,20 @@ def get_version(db: Session, version_id: int) -> ArtworkVersion:
 
 # ---------------------------------------------------------------- login
 @router.post("/login")
-def login(body: LoginIn, db: Session = Depends(get_db)):
+def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
+    ip = request.client.host if request.client else "-"
+    wait = throttle.seconds_blocked(body.email, ip)
+    if wait:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Too many failed logins. Try again in {wait} seconds.",
+            headers={"Retry-After": str(wait)},
+        )
     user = db.scalar(select(User).where(User.email == body.email.strip().lower()))
     if user is None or not verify_password(body.password, user.password_hash):
+        throttle.record_failure(body.email, ip)
         raise HTTPException(status_code=401, detail="Wrong email or password")
+    throttle.record_success(body.email, ip)
     return {"token": make_token(user.id), "user": {"id": user.id, "name": user.name, "role": user.role}}
 
 

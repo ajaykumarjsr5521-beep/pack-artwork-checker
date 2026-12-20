@@ -8,6 +8,7 @@ from app.db import SessionLocal
 from app.extraction.gemini import ExtractionError, get_extractor
 from app.extraction.schema import Extraction
 from app.models import ArtworkVersion, CheckRun, Finding, Product, utcnow
+from app.observability import log_event
 from app.rules import run_rules
 
 # Tests replace this with a fake that returns recorded readings instead of calling Gemini.
@@ -86,6 +87,7 @@ def run_check(db: Session, version: ArtworkVersion) -> CheckRun:
             payload={"check_run_id": run.id, "error": run.error[:200]},
         )
     run.finished_at = utcnow()
+    log_event("check finished", version_id=version.id, status=run.status, error=run.error)
     workflow.start_review(db, version)
     db.commit()
     return run

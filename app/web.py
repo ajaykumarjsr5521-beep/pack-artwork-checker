@@ -10,7 +10,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import audit, checking, views, workflow
+from app import audit, checking, throttle, views, workflow
 from app.api import my_queue
 from app.db import get_db
 from app.deps import COOKIE, optional_user
@@ -66,9 +66,15 @@ def login_page(request: Request, user: User | None = Depends(optional_user)):
 
 @router.post("/login")
 def login_submit(request: Request, email: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
+    ip = request.client.host if request.client else "-"
+    wait = throttle.seconds_blocked(email, ip)
+    if wait:
+        return back("/login", err=f"Too many failed logins. Try again in {wait} seconds.")
     found = db.scalar(select(User).where(User.email == email.strip().lower()))
     if found is None or not verify_password(password, found.password_hash):
+        throttle.record_failure(email, ip)
         return back("/login", err="Wrong email or password")
+    throttle.record_success(email, ip)
     response = back("/")
     response.set_cookie(
         COOKIE,

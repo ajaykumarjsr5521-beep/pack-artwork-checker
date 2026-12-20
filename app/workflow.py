@@ -16,6 +16,7 @@ from app.constants import (
     VersionStatus,
 )
 from app.models import ApprovalStep, Artwork, ArtworkVersion, CheckRun, User, utcnow
+from app.observability import log_event
 
 UPLOAD_ROLES = {DESIGNER, DESIGN_LEAD}
 MAX_FILE_BYTES = 10 * 1024 * 1024
@@ -217,6 +218,7 @@ def approve(db: Session, version_id: int, user: User, comment: str | None = None
             actor_id=user.id,
             payload={"version_no": version.version_no},
         )
+    log_event("step approved", version_id=version.id, step_no=step.step_no, user_id=user.id, status=version.status)
     db.commit()
     return version
 
@@ -240,6 +242,7 @@ def reject(db: Session, version_id: int, user: User, comment: str) -> ArtworkVer
         actor_id=user.id,
         payload={"step_no": step.step_no, "role": step.role, "comment": comment},
     )
+    log_event("step rejected", version_id=version.id, step_no=step.step_no, user_id=user.id)
     db.commit()
     return version
 
