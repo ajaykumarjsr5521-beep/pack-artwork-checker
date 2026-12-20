@@ -61,3 +61,9 @@ def test_successful_login_clears_failures(client):
     )
     for _ in range(4):
         assert client.post("/api/login", json=wrong).status_code == 401
+
+
+def test_app_link_comes_from_render_when_not_set(monkeypatch):
+    monkeypatch.delenv("APP_BASE_URL", raising=False)
+    monkeypatch.setenv("RENDER_EXTERNAL_URL", "https://pack-artwork-checker.onrender.com")
+    assert Settings().app_base_url == "https://pack-artwork-checker.onrender.com"

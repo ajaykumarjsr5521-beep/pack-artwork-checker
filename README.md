@@ -76,7 +76,7 @@ CI (GitHub Actions) runs lint, type checks, tests on SQLite and on Postgres, and
 
 ## Deploy (Render + Supabase, free tiers)
 1. Supabase: new project; copy Project Settings > Database > Connection string > **Session pooler** URI.
-2. Render: New > Blueprint, pick this repo (`render.yaml`), fill in `DATABASE_URL`, `GEMINI_API_KEY`, `SEED_USER_PASSWORD` and `APP_BASE_URL` (the Render URL). `SECRET_KEY` is generated.
+2. Render: New > Blueprint, pick this repo (`render.yaml`), fill in `DATABASE_URL`, `GEMINI_API_KEY` and `SEED_USER_PASSWORD`. `SECRET_KEY` is generated, and the app link for emails comes from Render automatically.
 3. Open the URL. Migrations, products and demo users are set up on first start. `/health` is the liveness check, `/ready` checks the database.
 
 The free Render service sleeps when idle; the first request after a break takes about a minute.

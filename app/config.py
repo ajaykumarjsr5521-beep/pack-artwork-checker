@@ -6,7 +6,7 @@ No secret ever lives in the code. In production the app refuses to start with un
 from pathlib import Path
 from typing import Literal
 
-from pydantic import model_validator
+from pydantic import AliasChoices, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -44,7 +44,10 @@ class Settings(BaseSettings):
     # "Your turn" emails (FR-042). Empty key = notifications are only logged.
     resend_api_key: str = ""
     notify_from: str = ""
-    app_base_url: str = "http://127.0.0.1:8000"
+    # Link used in emails. On Render it is picked up from RENDER_EXTERNAL_URL automatically.
+    app_base_url: str = Field(
+        "http://127.0.0.1:8000", validation_alias=AliasChoices("APP_BASE_URL", "RENDER_EXTERNAL_URL")
+    )
 
     @model_validator(mode="after")
     def safe_in_production(self) -> "Settings":

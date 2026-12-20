@@ -1,4 +1,5 @@
 # Render blueprint: one free web service. Secrets are entered in Render's dashboard, not here.
+# Optional, added later in the dashboard if wanted: RESEND_API_KEY and NOTIFY_FROM for emails.
 services:
   - type: web
     name: pack-artwork-checker
@@ -23,10 +24,4 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: SEED_USER_PASSWORD
-        sync: false
-      - key: APP_BASE_URL
-        sync: false
-      - key: RESEND_API_KEY
-        sync: false
-      - key: NOTIFY_FROM
         sync: false
