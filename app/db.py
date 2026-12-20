@@ -1,4 +1,5 @@
 """Database connection. Every request gets its own session, closed when the request ends."""
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 

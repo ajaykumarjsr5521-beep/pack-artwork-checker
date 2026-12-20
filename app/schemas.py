@@ -1,4 +1,5 @@
 """Shapes of the JSON the API sends back."""
+
 from pydantic import BaseModel, ConfigDict
 
 

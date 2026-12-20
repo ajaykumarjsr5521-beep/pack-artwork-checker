@@ -1,5 +1,6 @@
 """The approval workflow (rule 4). Every permission is checked here, on the server,
 so it holds whether the request comes from the screens or straight to the API."""
+
 import hashlib
 import re
 
@@ -8,7 +9,11 @@ from sqlalchemy.orm import Session
 
 from app import audit
 from app.constants import (
-    APPROVAL_ORDER, DESIGN_LEAD, DESIGNER, StepStatus, VersionStatus,
+    APPROVAL_ORDER,
+    DESIGN_LEAD,
+    DESIGNER,
+    StepStatus,
+    VersionStatus,
 )
 from app.models import ApprovalStep, Artwork, ArtworkVersion, CheckRun, User, utcnow
 
@@ -36,7 +41,9 @@ def sniff_image_type(data: bytes) -> str | None:
 
 
 # ------------------------------------------------------------------ upload
-def upload_version(db: Session, user: User, code: str, file_name: str, data: bytes, title: str | None = None) -> ArtworkVersion:
+def upload_version(
+    db: Session, user: User, code: str, file_name: str, data: bytes, title: str | None = None
+) -> ArtworkVersion:
     if user.role not in UPLOAD_ROLES:
         raise WorkflowError(403, "Only designers and design leads can upload artwork")
     code = (code or "").strip().upper()
@@ -58,14 +65,14 @@ def upload_version(db: Session, user: User, code: str, file_name: str, data: byt
         audit.record(db, "ARTWORK_CREATED", artwork_id=artwork.id, actor_id=user.id, payload={"code": code})
 
     digest = hashlib.sha256(data).hexdigest()
-    same = db.scalar(select(ArtworkVersion).where(
-        ArtworkVersion.artwork_id == artwork.id, ArtworkVersion.sha256 == digest))
+    same = db.scalar(
+        select(ArtworkVersion).where(ArtworkVersion.artwork_id == artwork.id, ArtworkVersion.sha256 == digest)
+    )
     if same is not None:
         raise WorkflowError(409, f"This file is identical to version {same.version_no}; nothing changed")
 
     # Lock the artwork's versions so two uploads at once can't get the same number.
-    existing = db.scalars(select(ArtworkVersion).where(ArtworkVersion.artwork_id == artwork.id)
-                          .with_for_update()).all()
+    existing = db.scalars(select(ArtworkVersion).where(ArtworkVersion.artwork_id == artwork.id).with_for_update()).all()
     version_no = max((v.version_no for v in existing), default=0) + 1
 
     # Older versions still in progress are replaced by this one. A READY_TO_PRINT version
@@ -76,20 +83,38 @@ def upload_version(db: Session, user: User, code: str, file_name: str, data: byt
             for step in old.steps:
                 if step.status in (StepStatus.WAITING, StepStatus.ACTIVE):
                     step.status = StepStatus.CANCELLED
-            audit.record(db, "VERSION_SUPERSEDED", artwork_id=artwork.id, version_id=old.id, actor_id=user.id,
-                         payload={"version_no": old.version_no, "by_version_no": version_no})
+            audit.record(
+                db,
+                "VERSION_SUPERSEDED",
+                artwork_id=artwork.id,
+                version_id=old.id,
+                actor_id=user.id,
+                payload={"version_no": old.version_no, "by_version_no": version_no},
+            )
 
     version = ArtworkVersion(
-        artwork_id=artwork.id, version_no=version_no, file_name=file_name[:255] or "artwork",
-        mime_type=mime, content=data, sha256=digest, uploaded_by=user.id, status=VersionStatus.CHECKING,
+        artwork_id=artwork.id,
+        version_no=version_no,
+        file_name=file_name[:255] or "artwork",
+        mime_type=mime,
+        content=data,
+        sha256=digest,
+        uploaded_by=user.id,
+        status=VersionStatus.CHECKING,
     )
     db.add(version)
     db.flush()
     # All five steps exist from the start (rule 4: a new version restarts from step 1).
     for number, role in enumerate(APPROVAL_ORDER, start=1):
         db.add(ApprovalStep(version_id=version.id, step_no=number, role=role, status=StepStatus.WAITING))
-    audit.record(db, "VERSION_UPLOADED", artwork_id=artwork.id, version_id=version.id, actor_id=user.id,
-                 payload={"version_no": version_no, "file_name": version.file_name, "sha256": digest})
+    audit.record(
+        db,
+        "VERSION_UPLOADED",
+        artwork_id=artwork.id,
+        version_id=version.id,
+        actor_id=user.id,
+        payload={"version_no": version_no, "file_name": version.file_name, "sha256": digest},
+    )
     db.commit()
     return version
 
@@ -101,8 +126,13 @@ def start_review(db: Session, version: ArtworkVersion) -> None:
     version.status = VersionStatus.IN_REVIEW
     first = version.steps[0]
     first.status, first.activated_at = StepStatus.ACTIVE, utcnow()
-    audit.record(db, "STEP_ACTIVATED", artwork_id=version.artwork_id, version_id=version.id,
-                 payload={"step_no": 1, "role": first.role})
+    audit.record(
+        db,
+        "STEP_ACTIVATED",
+        artwork_id=version.artwork_id,
+        version_id=version.id,
+        payload={"step_no": 1, "role": first.role},
+    )
 
 
 # ------------------------------------------------------------------ decisions
@@ -142,27 +172,51 @@ def approve(db: Session, version_id: int, user: User, comment: str | None = None
 
     now = utcnow()
     step.status, step.decided_at, step.decided_by, step.comment = StepStatus.APPROVED, now, user.id, comment or None
-    audit.record(db, "STEP_APPROVED", artwork_id=version.artwork_id, version_id=version.id, actor_id=user.id,
-                 payload={"step_no": step.step_no, "role": step.role, "comment": comment})
+    audit.record(
+        db,
+        "STEP_APPROVED",
+        artwork_id=version.artwork_id,
+        version_id=version.id,
+        actor_id=user.id,
+        payload={"step_no": step.step_no, "role": step.role, "comment": comment},
+    )
 
     following = [s for s in version.steps if s.step_no == step.step_no + 1]
     if following:
         following[0].status, following[0].activated_at = StepStatus.ACTIVE, now
-        audit.record(db, "STEP_ACTIVATED", artwork_id=version.artwork_id, version_id=version.id,
-                     payload={"step_no": following[0].step_no, "role": following[0].role})
+        audit.record(
+            db,
+            "STEP_ACTIVATED",
+            artwork_id=version.artwork_id,
+            version_id=version.id,
+            payload={"step_no": following[0].step_no, "role": following[0].role},
+        )
     else:
         # Last approval: this version becomes the one ready version of the artwork.
-        previous_ready = db.scalars(select(ArtworkVersion).where(
-            ArtworkVersion.artwork_id == version.artwork_id,
-            ArtworkVersion.status == VersionStatus.READY_TO_PRINT)).all()
+        previous_ready = db.scalars(
+            select(ArtworkVersion).where(
+                ArtworkVersion.artwork_id == version.artwork_id, ArtworkVersion.status == VersionStatus.READY_TO_PRINT
+            )
+        ).all()
         for old in previous_ready:
             old.status = VersionStatus.SUPERSEDED
-            audit.record(db, "VERSION_SUPERSEDED", artwork_id=old.artwork_id, version_id=old.id,
-                         payload={"version_no": old.version_no, "by_version_no": version.version_no})
+            audit.record(
+                db,
+                "VERSION_SUPERSEDED",
+                artwork_id=old.artwork_id,
+                version_id=old.id,
+                payload={"version_no": old.version_no, "by_version_no": version.version_no},
+            )
         db.flush()  # free the "one ready version" slot before taking it
         version.status = VersionStatus.READY_TO_PRINT
-        audit.record(db, "READY_TO_PRINT", artwork_id=version.artwork_id, version_id=version.id, actor_id=user.id,
-                     payload={"version_no": version.version_no})
+        audit.record(
+            db,
+            "READY_TO_PRINT",
+            artwork_id=version.artwork_id,
+            version_id=version.id,
+            actor_id=user.id,
+            payload={"version_no": version.version_no},
+        )
     db.commit()
     return version
 
@@ -178,11 +232,19 @@ def reject(db: Session, version_id: int, user: User, comment: str) -> ArtworkVer
         if later.step_no > step.step_no:
             later.status = StepStatus.CANCELLED
     version.status = VersionStatus.CHANGES_REQUESTED
-    audit.record(db, "STEP_REJECTED", artwork_id=version.artwork_id, version_id=version.id, actor_id=user.id,
-                 payload={"step_no": step.step_no, "role": step.role, "comment": comment})
+    audit.record(
+        db,
+        "STEP_REJECTED",
+        artwork_id=version.artwork_id,
+        version_id=version.id,
+        actor_id=user.id,
+        payload={"step_no": step.step_no, "role": step.role, "comment": comment},
+    )
     db.commit()
     return version
 
 
 def waiting_count(db: Session) -> int:
-    return db.scalar(select(func.count()).select_from(ApprovalStep).where(ApprovalStep.status == StepStatus.ACTIVE)) or 0
+    return (
+        db.scalar(select(func.count()).select_from(ApprovalStep).where(ApprovalStep.status == StepStatus.ACTIVE)) or 0
+    )

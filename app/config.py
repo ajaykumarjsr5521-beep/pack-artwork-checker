@@ -1,4 +1,5 @@
 """All settings come from environment variables, so no secret ever lives in the code."""
+
 import os
 from pathlib import Path
 
@@ -18,9 +19,9 @@ def database_url() -> str:
         return f"sqlite:///{BASE_DIR / 'local.db'}"
     # Supabase gives "postgresql://..."; SQLAlchemy needs to be told to use the psycopg 3 driver.
     if url.startswith("postgres://"):
-        url = "postgresql://" + url[len("postgres://"):]
+        url = "postgresql://" + url[len("postgres://") :]
     if url.startswith("postgresql://"):
-        url = "postgresql+psycopg://" + url[len("postgresql://"):]
+        url = "postgresql+psycopg://" + url[len("postgresql://") :]
     return url
 
 

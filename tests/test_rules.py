@@ -1,4 +1,5 @@
 """Runs the rule engine on recorded readings of each artwork and compares with the hand-made answer key."""
+
 import csv
 import json
 from collections import Counter
@@ -19,10 +20,11 @@ PRODUCTS = [SimpleNamespace(**p) for p in read_products_csv()]
 def expected_types() -> dict[str, Counter]:
     out: dict[str, Counter] = {}
     for name in ("expected_check_results.csv", "expected_extra.csv"):
-        for row in csv.DictReader(open(HERE / name)):
-            out.setdefault(row["artwork"], Counter())
-            if row["error_type"] != "NONE":
-                out[row["artwork"]][row["error_type"]] += 1
+        with open(HERE / name, newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                out.setdefault(row["artwork"], Counter())
+                if row["error_type"] != "NONE":
+                    out[row["artwork"]][row["error_type"]] += 1
     return out
 
 
@@ -78,8 +80,11 @@ def test_expiry_before_manufacture_is_caught():
 
 
 def test_front_and_back_quantity_must_agree_without_master():
-    data = dict(FIXTURES["A01"], product_name={"text": "Unknown thing"},
-                net_quantity=[{"text": "30 ml", "panel": "FRONT"}, {"text": "50 ml", "panel": "BACK"}])
+    data = dict(
+        FIXTURES["A01"],
+        product_name={"text": "Unknown thing"},
+        net_quantity=[{"text": "30 ml", "panel": "FRONT"}, {"text": "50 ml", "panel": "BACK"}],
+    )
     _, issues = run_rules(Extraction.model_validate(data), PRODUCTS)
     assert "NET_QUANTITY_PANELS_DIFFER" in {i.error_type for i in issues}
 

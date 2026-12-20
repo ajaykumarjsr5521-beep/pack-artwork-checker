@@ -1,0 +1,43 @@
+[project]
+name = "pack-artwork-checker"
+version = "1.1.0"
+description = "Checks pack artwork against labelling rules and runs each version through a five-step approval workflow with a tamper-evident history."
+authors = [{ name = "Ajay Mahto" }]
+requires-python = ">=3.12"
+readme = "README.md"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning:fastapi.testclient", "ignore:Using `httpx`"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/export_results.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, bugbear, pyupgrade, simplify, security (bandit rules)
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "S"]
+ignore = [
+    "B008",   # FastAPI uses function calls (Depends, File, Form) as default arguments by design
+    "S101",   # assert is fine in tests
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+warn_unused_ignores = true
+check_untyped_defs = true
+plugins = ["pydantic.mypy"]

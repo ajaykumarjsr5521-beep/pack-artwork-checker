@@ -1,4 +1,5 @@
 """Loads product_master.csv into the products table. Run with: python -m app.seed"""
+
 import csv
 from decimal import Decimal
 

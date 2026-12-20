@@ -3,9 +3,10 @@
 Each event stores the hash of the event before it. Changing or deleting any old event
 changes its hash, so every later 'prev_hash' stops matching and verify_chain() shows where.
 """
+
 import hashlib
 import json
-from datetime import timezone
+from datetime import UTC
 
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
@@ -19,7 +20,7 @@ GENESIS = "0" * 64
 def _canonical(event: AuditEvent) -> str:
     created = event.created_at
     if created.tzinfo is not None:
-        created = created.astimezone(timezone.utc).replace(tzinfo=None)
+        created = created.astimezone(UTC).replace(tzinfo=None)
     return json.dumps(
         {
             "artwork_id": event.artwork_id,
@@ -46,9 +47,14 @@ def record(db: Session, action: str, *, artwork_id=None, version_id=None, actor_
     last = db.scalar(select(AuditEvent).order_by(AuditEvent.id.desc()).limit(1))
     prev_hash = last.hash if last else GENESIS
     event = AuditEvent(
-        artwork_id=artwork_id, version_id=version_id, actor_id=actor_id, action=action,
-        payload=payload or {}, created_at=utcnow(),
-        prev_hash=prev_hash, hash="",
+        artwork_id=artwork_id,
+        version_id=version_id,
+        actor_id=actor_id,
+        action=action,
+        payload=payload or {},
+        created_at=utcnow(),
+        prev_hash=prev_hash,
+        hash="",
     )
     event.hash = compute_hash(prev_hash, event)
     db.add(event)
@@ -62,10 +68,18 @@ def verify_chain(db: Session) -> dict:
     for event in db.scalars(select(AuditEvent).order_by(AuditEvent.id)):
         count += 1
         if event.prev_hash != prev_hash:
-            return {"ok": False, "events": count, "broken_at": event.id,
-                    "reason": "an earlier event was changed or deleted"}
+            return {
+                "ok": False,
+                "events": count,
+                "broken_at": event.id,
+                "reason": "an earlier event was changed or deleted",
+            }
         if compute_hash(prev_hash, event) != event.hash:
-            return {"ok": False, "events": count, "broken_at": event.id,
-                    "reason": "this event was changed after it was written"}
+            return {
+                "ok": False,
+                "events": count,
+                "broken_at": event.id,
+                "reason": "this event was changed after it was written",
+            }
         prev_hash = event.hash
     return {"ok": True, "events": count, "broken_at": None, "reason": None}

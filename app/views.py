@@ -1,5 +1,6 @@
 """Turns database rows into plain dicts for the API and the screens (timings included)."""
-from datetime import datetime, timezone
+
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -11,7 +12,7 @@ from app.models import ApprovalStep, Artwork, ArtworkVersion, AuditEvent, CheckR
 def as_utc(dt: datetime | None) -> datetime | None:
     if dt is None:
         return None
-    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)  # SQLite returns times without a zone
+    return dt if dt.tzinfo else dt.replace(tzinfo=UTC)  # SQLite returns times without a zone
 
 
 def seconds_between(start, end) -> int | None:
@@ -28,7 +29,7 @@ def latest_run(db: Session, version_id: int) -> CheckRun | None:
 
 
 def step_view(step: ApprovalStep, names: dict) -> dict:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return {
         "step_no": step.step_no,
         "role": step.role,
@@ -48,7 +49,8 @@ def version_view(db: Session, version: ArtworkVersion, names: dict) -> dict:
     active = next((s for s in version.steps if s.status == StepStatus.ACTIVE), None)
     ready_at = None
     if version.status == "READY_TO_PRINT":
-        ready_at = max((as_utc(s.decided_at) for s in version.steps if s.decided_at), default=None)
+        decided = [as_utc(s.decided_at) for s in version.steps if s.decided_at]
+        ready_at = max((d for d in decided if d is not None), default=None)
     return {
         "id": version.id,
         "version_no": version.version_no,
@@ -60,14 +62,21 @@ def version_view(db: Session, version: ArtworkVersion, names: dict) -> dict:
         "uploaded_at": as_utc(version.uploaded_at),
         "waiting_on": active.role if active else None,
         "seconds_upload_to_ready": seconds_between(version.uploaded_at, ready_at),
-        "check": None if run is None else {
+        "check": None
+        if run is None
+        else {
             "status": run.status,
             "model": run.model_name,
             "error": run.error,
             "finished_at": as_utc(run.finished_at),
             "findings": [
-                {"rule_id": f.rule_id, "error_type": f.error_type, "severity": f.severity,
-                 "panel": f.panel, "detail": f.detail}
+                {
+                    "rule_id": f.rule_id,
+                    "error_type": f.error_type,
+                    "severity": f.severity,
+                    "panel": f.panel,
+                    "detail": f.detail,
+                }
                 for f in run.findings
             ],
         },
@@ -95,7 +104,14 @@ def history(db: Session, artwork: Artwork, names: dict) -> list[dict]:
     events = db.scalars(select(AuditEvent).where(AuditEvent.artwork_id == artwork.id).order_by(AuditEvent.id))
     versions = {v.id: v.version_no for v in artwork.versions}
     return [
-        {"id": e.id, "at": as_utc(e.created_at), "action": e.action, "version_no": versions.get(e.version_id),
-         "by": names.get(e.actor_id, "System"), "payload": e.payload, "hash": e.hash}
+        {
+            "id": e.id,
+            "at": as_utc(e.created_at),
+            "action": e.action,
+            "version_no": versions.get(e.version_id) if e.version_id else None,
+            "by": names.get(e.actor_id, "System") if e.actor_id else "System",
+            "payload": e.payload,
+            "hash": e.hash,
+        }
         for e in events
     ]

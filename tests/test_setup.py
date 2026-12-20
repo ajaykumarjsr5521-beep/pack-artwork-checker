@@ -38,9 +38,17 @@ def test_database_allows_only_one_ready_version_per_artwork(db):
     db.add(artwork)
     db.flush()
     for n in (1, 2):
-        db.add(ArtworkVersion(
-            artwork_id=artwork.id, version_no=n, file_name=f"v{n}.png", mime_type="image/png", content=b"x",
-            sha256=str(n) * 64, uploaded_by=user.id, status=VersionStatus.READY_TO_PRINT,
-        ))
+        db.add(
+            ArtworkVersion(
+                artwork_id=artwork.id,
+                version_no=n,
+                file_name=f"v{n}.png",
+                mime_type="image/png",
+                content=b"x",
+                sha256=str(n) * 64,
+                uploaded_by=user.id,
+                status=VersionStatus.READY_TO_PRINT,
+            )
+        )
     with pytest.raises(IntegrityError):
         db.commit()

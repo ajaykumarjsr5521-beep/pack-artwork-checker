@@ -1,4 +1,5 @@
 """The check report in the format the brief asks for: artwork,error_type,detail."""
+
 import csv
 import io
 

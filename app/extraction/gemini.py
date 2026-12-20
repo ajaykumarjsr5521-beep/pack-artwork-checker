@@ -3,6 +3,7 @@
 Kept deliberately small: one function to build the request, one to send it with retries,
 and Pydantic to check the answer has the shape we expect.
 """
+
 import base64
 import json
 import time
@@ -56,8 +57,15 @@ class ExtractionError(Exception):
 
 
 class GeminiExtractor:
-    def __init__(self, api_key: str, model: str, client: httpx.Client | None = None,
-                 max_attempts: int = 3, sleep=time.sleep, thinking_level: str = ""):
+    def __init__(
+        self,
+        api_key: str,
+        model: str,
+        client: httpx.Client | None = None,
+        max_attempts: int = 3,
+        sleep=time.sleep,
+        thinking_level: str = "",
+    ):
         if not api_key:
             raise ExtractionError("GEMINI_API_KEY is not set")
         self.api_key = api_key
@@ -70,7 +78,7 @@ class GeminiExtractor:
 
     # ---- public methods -------------------------------------------------
     def extract(self, image: bytes, mime_type: str = "image/png") -> Extraction:
-        parts = [
+        parts: list[dict] = [
             {"text": EXTRACT_PROMPT},
             {"inline_data": {"mime_type": mime_type, "data": base64.b64encode(image).decode()}},
         ]
@@ -110,8 +118,10 @@ class GeminiExtractor:
                 if resp.status_code == 200:
                     payload = resp.json()
                     usage = payload.get("usageMetadata") or {}
-                    self.last_usage = {k: usage.get(k) for k in ("promptTokenCount", "candidatesTokenCount",
-                                                                 "thoughtsTokenCount", "totalTokenCount")}
+                    self.last_usage = {
+                        k: usage.get(k)
+                        for k in ("promptTokenCount", "candidatesTokenCount", "thoughtsTokenCount", "totalTokenCount")
+                    }
                     return self._parse(payload)
                 last_error = f"HTTP {resp.status_code}: {resp.text[:200]}"
                 if resp.status_code not in RETRY_STATUS:

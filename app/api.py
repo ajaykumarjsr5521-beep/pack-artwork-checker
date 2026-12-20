@@ -1,4 +1,5 @@
 """JSON API. Every route that changes something checks permissions in workflow.py."""
+
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import PlainTextResponse, Response
 from pydantic import BaseModel
@@ -30,7 +31,7 @@ def run_or_http(fn, *args, **kwargs):
     try:
         return fn(*args, **kwargs)
     except workflow.WorkflowError as e:
-        raise HTTPException(status_code=e.status_code, detail=e.message)
+        raise HTTPException(status_code=e.status_code, detail=e.message) from e
 
 
 def get_artwork(db: Session, code: str) -> Artwork:
@@ -75,14 +76,24 @@ def list_artworks(db: Session = Depends(get_db), _: User = Depends(current_user)
 
 
 @router.post("/artworks/{code}/versions", status_code=201)
-async def upload(code: str, background: BackgroundTasks, file: UploadFile = File(...),
-                 title: str | None = Form(None), db: Session = Depends(get_db), user: User = Depends(current_user)):
+async def upload(
+    code: str,
+    background: BackgroundTasks,
+    file: UploadFile = File(...),
+    title: str | None = Form(None),
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
+):
     data = await file.read(workflow.MAX_FILE_BYTES + 1)
     version = run_or_http(workflow.upload_version, db, user, code, file.filename or "", data, title)
     # Answer at once; the check (AI call + rules) runs after the response is sent.
     background.add_task(checking.check_in_background, version.id)
-    return {"version_id": version.id, "artwork": version.artwork.code, "version_no": version.version_no,
-            "status": version.status}
+    return {
+        "version_id": version.id,
+        "artwork": version.artwork.code,
+        "version_no": version.version_no,
+        "status": version.status,
+    }
 
 
 @router.get("/artworks/{code}")
@@ -104,8 +115,11 @@ def version_detail(version_id: int, db: Session = Depends(get_db), _: User = Dep
 @router.get("/versions/{version_id}/file")
 def version_file(version_id: int, db: Session = Depends(get_db), _: User = Depends(current_user)):
     version = get_version(db, version_id)
-    return Response(content=version.content, media_type=version.mime_type,
-                    headers={"Content-Disposition": f'inline; filename="{version.file_name}"'})
+    return Response(
+        content=version.content,
+        media_type=version.mime_type,
+        headers={"Content-Disposition": f'inline; filename="{version.file_name}"'},
+    )
 
 
 @router.post("/versions/{version_id}/check")
@@ -137,14 +151,22 @@ def version_report(version_id: int, db: Session = Depends(get_db), _: User = Dep
 @router.get("/queue")
 def my_queue(db: Session = Depends(get_db), user: User = Depends(current_user)):
     """What is waiting on me: active steps for my role, except versions I uploaded."""
-    steps = db.scalars(select(ApprovalStep).where(ApprovalStep.status == StepStatus.ACTIVE,
-                                                  ApprovalStep.role == user.role)).all()
+    steps = db.scalars(
+        select(ApprovalStep).where(ApprovalStep.status == StepStatus.ACTIVE, ApprovalStep.role == user.role)
+    ).all()
     out = []
     for step in steps:
         version = db.get(ArtworkVersion, step.version_id)
-        if version.uploaded_by != user.id:
-            out.append({"artwork": version.artwork.code, "version_id": version.id, "version_no": version.version_no,
-                        "step_no": step.step_no, "waiting_since": views.as_utc(step.activated_at)})
+        if version is not None and version.uploaded_by != user.id:
+            out.append(
+                {
+                    "artwork": version.artwork.code,
+                    "version_id": version.id,
+                    "version_no": version.version_no,
+                    "step_no": step.step_no,
+                    "waiting_since": views.as_utc(step.activated_at),
+                }
+            )
     return sorted(out, key=lambda x: x["waiting_since"])
 
 
@@ -155,8 +177,11 @@ def verify(db: Session = Depends(get_db), _: User = Depends(current_user)):
 
 
 @router.get("/export/check_results.csv", response_class=PlainTextResponse)
-def export(codes: str | None = Query(None, description="Comma separated, e.g. A01,A02. Default: all"),
-           db: Session = Depends(get_db), _: User = Depends(current_user)):
+def export(
+    codes: str | None = Query(None, description="Comma separated, e.g. A01,A02. Default: all"),
+    db: Session = Depends(get_db),
+    _: User = Depends(current_user),
+):
     """Latest version of each artwork, in the brief's format."""
     wanted = {c.strip().upper() for c in codes.split(",")} if codes else None
     rows = []

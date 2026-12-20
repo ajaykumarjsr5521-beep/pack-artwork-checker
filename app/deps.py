@@ -1,4 +1,5 @@
 """Who is making the request. API clients send 'Authorization: Bearer <token>'; the screens use a cookie."""
+
 from fastapi import Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 

@@ -22,6 +22,7 @@ FIXTURES = json.loads((HERE / "fixtures" / "extractions.json").read_text())
 
 class FakeExtractor:
     """Stands in for Gemini: returns the recorded reading for each known artwork image."""
+
     model_name = "recorded-fixtures"
 
     def __init__(self):
@@ -79,10 +80,15 @@ def db(client):
 @pytest.fixture()
 def login(client):
     """login('designer') -> headers for that demo user."""
-    emails = {"designer": "designer@example.com", "design_lead": "design.lead@example.com",
-              "brand_manager": "brand@example.com", "regulatory": "regulatory@example.com",
-              "quality": "quality@example.com", "print_vendor": "print.vendor@example.com",
-              "admin": "admin@example.com"}
+    emails = {
+        "designer": "designer@example.com",
+        "design_lead": "design.lead@example.com",
+        "brand_manager": "brand@example.com",
+        "regulatory": "regulatory@example.com",
+        "quality": "quality@example.com",
+        "print_vendor": "print.vendor@example.com",
+        "admin": "admin@example.com",
+    }
 
     def _login(role):
         r = client.post("/api/login", json={"email": emails[role], "password": "test-password"})

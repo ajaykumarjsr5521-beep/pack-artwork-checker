@@ -1,4 +1,5 @@
 """The brief's review test, end to end through the API: v1 rejected twice, v2 approved by all five."""
+
 from pathlib import Path
 
 ART = Path(__file__).parent.parent / "data" / "artworks"
@@ -6,8 +7,9 @@ ART = Path(__file__).parent.parent / "data" / "artworks"
 
 def upload(client, headers, code, filename):
     path = ART / filename
-    return client.post(f"/api/artworks/{code}/versions", headers=headers,
-                       files={"file": (filename, path.read_bytes(), "image/png")})
+    return client.post(
+        f"/api/artworks/{code}/versions", headers=headers, files={"file": (filename, path.read_bytes(), "image/png")}
+    )
 
 
 def test_full_review_of_a02(client, login):
@@ -30,7 +32,12 @@ def test_full_review_of_a02(client, login):
     assert client.post(f"/api/versions/{v1}/reject", headers=lead, json={"comment": " "}).status_code == 400
 
     # Design lead approves with a note, then brand rejects with a comment.
-    assert client.post(f"/api/versions/{v1}/approve", headers=lead, json={"comment": "Layout fine, MRP for brand"}).status_code == 200
+    assert (
+        client.post(
+            f"/api/versions/{v1}/approve", headers=lead, json={"comment": "Layout fine, MRP for brand"}
+        ).status_code
+        == 200
+    )
     r = client.post(f"/api/versions/{v1}/reject", headers=brand, json={"comment": "MRP must be Rs 449"})
     assert r.status_code == 200 and r.json()["status"] == "CHANGES_REQUESTED"
     assert client.post(f"/api/versions/{v1}/approve", headers=reg, json={"comment": "x"}).status_code == 409
@@ -73,26 +80,37 @@ def test_reviewers_cannot_upload(client, login):
 
 
 def test_non_image_is_refused(client, login):
-    r = client.post("/api/artworks/A99/versions", headers=login("designer"),
-                    files={"file": ("notes.png", b"hello, not an image", "image/png")})
+    r = client.post(
+        "/api/artworks/A99/versions",
+        headers=login("designer"),
+        files={"file": ("notes.png", b"hello, not an image", "image/png")},
+    )
     assert r.status_code == 415
 
 
 def test_unseen_artwork_does_not_crash(client, login, fake_extractor):
     # An image with no recorded reading behaves like a model failure: the check fails
     # clearly and the version still goes to review, where people check it by eye.
-    import io
     import struct
     import zlib
 
     def tiny_png():
         raw = b"\x00\xff\xff\xff"
-        def chunk(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
-        return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0)) + \
-            chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+
+        def chunk(t, d):
+            return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+
+        return (
+            b"\x89PNG\r\n\x1a\n"
+            + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw))
+            + chunk(b"IEND", b"")
+        )
 
     designer, lead = login("designer"), login("design_lead")
-    r = client.post("/api/artworks/NEW1/versions", headers=designer, files={"file": ("new.png", tiny_png(), "image/png")})
+    r = client.post(
+        "/api/artworks/NEW1/versions", headers=designer, files={"file": ("new.png", tiny_png(), "image/png")}
+    )
     v = r.json()["version_id"]
     detail = client.get(f"/api/versions/{v}", headers=designer).json()
     assert detail["check"]["status"] == "FAILED" and detail["status"] == "IN_REVIEW"
@@ -107,7 +125,9 @@ def test_new_ready_version_replaces_old_ready_version(client, login):
 
     def approve_all(version_id):
         for h in approvers:
-            assert client.post(f"/api/versions/{version_id}/approve", headers=h, json={"comment": "ok"}).status_code == 200
+            assert (
+                client.post(f"/api/versions/{version_id}/approve", headers=h, json={"comment": "ok"}).status_code == 200
+            )
 
     v1 = upload(client, designer, "X1", "A01_Red_Vine_Face_Serum.png").json()["version_id"]
     approve_all(v1)
@@ -134,7 +154,7 @@ def test_tampering_with_history_is_detected(client, login, db):
         return
     assert client.get("/api/audit/verify", headers=designer).json()["ok"] is True
     # Someone edits an old event directly in the database (SQLite has no trigger to stop it).
-    db.execute(text("UPDATE audit_events SET payload = '{\"code\": \"A99\"}' WHERE id = 1"))
+    db.execute(text('UPDATE audit_events SET payload = \'{"code": "A99"}\' WHERE id = 1'))
     db.commit()
     result = client.get("/api/audit/verify", headers=designer).json()
     assert result["ok"] is False and result["broken_at"] == 1
@@ -147,7 +167,7 @@ def test_export_matches_brief_format(client, login):
     lines = client.get("/api/export/check_results.csv", headers=designer).text.strip().splitlines()
     assert lines[0] == "artwork,error_type,detail"
     assert lines[1] == "A01,NONE,"
-    assert {l.split(",")[1] for l in lines[2:]} == {"MISSING_BATCH_NO", "MISSING_EXPIRY"}
+    assert {line.split(",")[1] for line in lines[2:]} == {"MISSING_BATCH_NO", "MISSING_EXPIRY"}
 
 
 def test_check_reuses_earlier_reading_of_same_file(client, login, fake_extractor):
@@ -158,7 +178,9 @@ def test_check_reuses_earlier_reading_of_same_file(client, login, fake_extractor
 
 
 def test_screens_load(client, login):
-    r = client.post("/login", data={"email": "designer@example.com", "password": "test-password"}, follow_redirects=False)
+    r = client.post(
+        "/login", data={"email": "designer@example.com", "password": "test-password"}, follow_redirects=False
+    )
     assert r.status_code == 303
     client.cookies.set("session", r.cookies["session"])
     upload(client, login("designer"), "A04", "A04_Rosemary_Anti_Hair_Fall_Shampoo.png")

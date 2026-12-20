@@ -5,11 +5,21 @@ How the tables fit together:
                                 ArtworkVersion 1--* ApprovalStep
   AuditEvent is a separate, append-only log of everything that happens.
 """
-from datetime import datetime, timezone
+
+from datetime import UTC, datetime
 
 from sqlalchemy import (
-    JSON, DateTime, ForeignKey, Index, Integer, LargeBinary, Numeric, String, Text,
-    UniqueConstraint, text,
+    JSON,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    LargeBinary,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -19,7 +29,7 @@ from app.db import Base
 
 def utcnow() -> datetime:
     # Store every time in UTC; the screens convert to IST.
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class User(Base):
@@ -35,6 +45,7 @@ class User(Base):
 
 class Product(Base):
     """One row per product in product_master.csv: the 'correct' values a pack is checked against."""
+
     __tablename__ = "products"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -43,12 +54,13 @@ class Product(Base):
     variant: Mapped[str] = mapped_column(String(200))
     net_quantity: Mapped[str] = mapped_column(String(30))  # e.g. "30 ml"
     mrp_inr: Mapped[float] = mapped_column(Numeric(10, 2))
-    ingredients: Mapped[list] = mapped_column(JSON)       # list of names, in order
-    approved_claims: Mapped[list] = mapped_column(JSON)   # list of claim texts
+    ingredients: Mapped[list] = mapped_column(JSON)  # list of names, in order
+    approved_claims: Mapped[list] = mapped_column(JSON)  # list of claim texts
 
 
 class Artwork(Base):
     """A pack design, e.g. A02. It has one or more versions."""
+
     __tablename__ = "artworks"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -66,6 +78,7 @@ class Artwork(Base):
 
 class ArtworkVersion(Base):
     """One uploaded file. A new upload of the same artwork is a new version, never an overwrite."""
+
     __tablename__ = "artwork_versions"
     __table_args__ = (
         UniqueConstraint("artwork_id", "version_no"),
@@ -100,6 +113,7 @@ class ArtworkVersion(Base):
 
 class CheckRun(Base):
     """One automated check of a version: what the AI read, and when."""
+
     __tablename__ = "check_runs"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -116,12 +130,13 @@ class CheckRun(Base):
 
 class Finding(Base):
     """One problem found by the automated check. Always names the rule it relates to."""
+
     __tablename__ = "findings"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     check_run_id: Mapped[int] = mapped_column(ForeignKey("check_runs.id"))
-    rule_id: Mapped[str] = mapped_column(String(10))       # e.g. "1.3"
-    error_type: Mapped[str] = mapped_column(String(50))    # e.g. "MRP_MISMATCH"
+    rule_id: Mapped[str] = mapped_column(String(10))  # e.g. "1.3"
+    error_type: Mapped[str] = mapped_column(String(50))  # e.g. "MRP_MISMATCH"
     severity: Mapped[str] = mapped_column(String(10), default="ERROR")  # ERROR or WARNING
     panel: Mapped[str | None] = mapped_column(String(10))  # FRONT, BACK or None
     detail: Mapped[str] = mapped_column(Text)
@@ -129,6 +144,7 @@ class Finding(Base):
 
 class ApprovalStep(Base):
     """One of the five approvals for one version. Created all at once when the version is uploaded."""
+
     __tablename__ = "approval_steps"
     __table_args__ = (UniqueConstraint("version_id", "step_no"),)
 
@@ -146,6 +162,7 @@ class ApprovalStep(Base):
 class AuditEvent(Base):
     """Append-only history. Each row stores the hash of the row before it (a hash chain),
     so a changed or deleted row is detectable. In Postgres a trigger also blocks UPDATE and DELETE."""
+
     __tablename__ = "audit_events"
 
     id: Mapped[int] = mapped_column(primary_key=True)

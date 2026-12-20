@@ -21,7 +21,9 @@ def test_reads_valid_answer_and_sends_key_in_header():
     def handler(request):
         seen["key"] = request.headers.get("x-goog-api-key")
         seen["url"] = str(request.url)
-        return httpx.Response(200, json=gemini_reply({"product_name": {"text": "Red Vine Face Serum"}, "ingredients": ["Aqua"]}))
+        return httpx.Response(
+            200, json=gemini_reply({"product_name": {"text": "Red Vine Face Serum"}, "ingredients": ["Aqua"]})
+        )
 
     ex = make(handler).extract(b"png-bytes")
     assert ex.product_name.text == "Red Vine Face Serum"
