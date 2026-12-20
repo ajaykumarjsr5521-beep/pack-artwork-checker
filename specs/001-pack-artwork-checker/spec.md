@@ -1,6 +1,6 @@
 # Spec 001: Pack artwork checker and version tracker
 
-Status: Implemented (v1.0) · Owner: Ajay Mahto · Source: Pilgrim build challenge, track 03 brief
+Status: Implemented (v1.1) · Owner: Ajay Mahto · Source: Pilgrim build challenge, track 03 brief
 
 ## 1. Problem
 Pack artwork is reviewed by design, brand, regulatory, quality and the print vendor over WhatsApp and email. Files get lost, nobody knows which version is final, rounds take days because people don't know it's their turn, and a missing mandatory detail can stop a printed batch.

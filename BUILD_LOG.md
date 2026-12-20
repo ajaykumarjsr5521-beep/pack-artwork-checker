@@ -2,7 +2,7 @@
 
 Track: 03, Pack artwork checker
 Live link: TODO
-Repo: TODO
+Repo: https://github.com/ajaykumarjsr5521-beep/pack-artwork-checker
 
 ## 1. The problem and who I designed for
 Before a pack goes to print, five teams check its artwork by eye and pass files around on WhatsApp and email. Three things go wrong: nobody is sure which file is final, each round takes days because people don't know it's their turn, and one missing mandatory detail (net quantity, MRP, manufacturer address) can stop a whole printed batch.
@@ -49,7 +49,12 @@ An upload returns at once. The check runs straight after, reading the image with
 | A ready version stays ready until a newer one is approved | Supersede it at upload | It may already be printing; it is replaced only when its replacement has all five approvals |
 | Server-rendered screens (Jinja) | React single-page app | Fewer moving parts and no separate deploy; the same workflow functions serve the screens and the API |
 | Login with signed tokens and PBKDF2 passwords | OAuth, Supabase Auth, JWT library | Standard library only and easy to explain. Demo users per role so reviewers can test permissions |
-| Tables created on startup | Alembic migrations | Fewer moving parts for a weekend build; I'd switch to Alembic once there is live data |
+| Spec-driven development | Code first, document after | Numbered requirements with acceptance criteria (`specs/`) decided what to build; every requirement maps to tests (`traceability.md`), and a test keeps the committed API contract in sync |
+| Alembic migrations, run on start | Tables created on startup (my first version) | Schema changes are versioned and reversible; a test fails if a model changes without a migration |
+| Validated settings (pydantic-settings) | Reading os.getenv everywhere | One typed place for configuration; production refuses a weak SECRET_KEY or a missing Postgres URL instead of starting unsafely |
+| "Your turn" emails via Resend, optional | No notifications; SMTP | Solves "people don't know it's their turn"; a REST call is simple and testable; without a key the notice is only logged, and a failure never blocks review |
+| CI on GitHub Actions: lint, types, tests on SQLite and Postgres, Docker build | Tests only on my laptop | Every push proves the code works on the real database type, and the image builds |
+| Docker image + Compose | Python only | Same runtime everywhere; reviewers can run app + Postgres with one command |
 
 ## 4. Cases I handle
 From the brief:
@@ -73,6 +78,9 @@ Cases I found myself:
 - The model fails, times out or returns broken JSON: retried twice with backoff, then the check is marked failed with the reason, and the version still goes to review by eye (approving then needs a comment).
 - Non-image or oversized uploads, and the same file uploaded again.
 - Two people deciding at the same moment: row locks; two events at once: an advisory lock keeps the hash chain in order.
+- Password guessing: five failed logins for an email from one address pause further attempts.
+- The next reviewer is emailed when it becomes their turn (never the uploader); if email fails, review goes on and the failure is recorded.
+- Unsafe production settings stop the app at start, with a clear message.
 
 ## 5. What didn't work, and where I corrected the AI
 - TODO (Ajay): what the model misread on the first real run with the key (compare `output/extractions/*.json` with the images), and any place where you corrected code an AI tool suggested. Only write what really happened.
@@ -88,10 +96,10 @@ Traps I had to handle along the way:
 - **Text size (2.1)** relies on the model's estimate of letter height. Next: OCR word boxes for a measured size.
 - **Spelling (2.2)** relies on the model copying text exactly; a model can quietly "fix" a typo. The prompt forbids it and the A07 result shows whether it held. Next: a second OCR pass to cross-check.
 - **Reworded claims (3.1)** are an AI judgement, so they are warnings for a human, never a pass on their own.
-- **Notifications**: the dashboard shows "waiting on you", but nobody is emailed. Next: an email when a step becomes someone's turn, and a reminder after a day.
+- **Reminders**: the next reviewer gets one email; there is no reminder if they don't act. Next: a daily reminder for steps waiting more than a day.
 - **Background checks** run inside the web process; if it restarts mid-check, the version stays "checking" until someone re-runs it (`POST /api/versions/{id}/check`). Next: a job queue.
-- **Users**: demo users only; no screen to add users, reset passwords or limit login attempts.
-- **Schema changes** need Alembic once there's real data.
+- **Users**: demo users only; no screen to add users or reset passwords.
+- **Login throttling** is kept in memory, which is right for one server; with several servers it would move to the database or Redis.
 - Free hosting sleeps when idle, so the first request is slow.
 
 ## 7. Rough running cost
@@ -117,6 +125,9 @@ Traps I had to handle along the way:
 - Rule engine, one function per rule; all 13 recorded readings match the answer key.
 - Login, five-step approval workflow, background checks, hash-chained history, API and screens. 45 tests pass on SQLite and on Postgres.
 ### Sun 20 Dec
-- TODO (Ajay)
+- Wrote the specs (constitution, requirements with acceptance criteria, plan, data model, tasks, traceability) and worked through the rest in phases against them.
+- Code quality: ruff, mypy, pre-commit; CI with tests on SQLite and Postgres (90% coverage).
+- Alembic migrations; validated settings; request IDs, JSON logs, security headers, login throttling; "your turn" emails; Docker image and Compose. 62 tests.
+- TODO (Ajay): add what you did today: getting the key, the first real run, deploying.
 ### Mon 21 Dec
 - TODO (Ajay)

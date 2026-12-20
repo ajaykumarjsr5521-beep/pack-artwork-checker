@@ -57,9 +57,9 @@ Status: [x] done · [ ] to do. Each task names the requirements it serves.
 - [x] 5.2 docker-compose with Postgres for local development
 
 ## Phase 6: Docs and release
-- [ ] 6.1 Generate `contracts/openapi.json`; test that it matches the app
-- [ ] 6.2 CHANGELOG, README (CI badge, phases), BUILD_LOG updates
-- [ ] 6.3 Tag v1.1.0
+- [x] 6.1 Generate `contracts/openapi.json`; test that it matches the app
+- [x] 6.2 CHANGELOG, README (CI badge, phases), BUILD_LOG updates
+- [x] 6.3 Tag v1.1.0
 
 ## Phase 7: Submission (owner: Ajay)
 - [ ] 7.1 Add Gemini key; run `python -m app.export_results`; commit `output/check_results.csv`
