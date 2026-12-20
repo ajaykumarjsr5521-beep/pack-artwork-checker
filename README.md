@@ -4,6 +4,8 @@
 
 Checks pack artwork against labelling rules and the product master in seconds, then takes each version through a five-step human approval chain with a history nobody can quietly change.
 
+**Live:** https://pack-artwork-checker.onrender.com (free tier, so the first visit after a quiet spell takes about a minute to wake up).
+
 Built for Pilgrim's build challenge, track 03. `BUILD_LOG.md` explains how it works and why; `specs/` holds the requirements it was built from.
 
 ## What it does
@@ -75,9 +77,21 @@ python -m app.openapi_export               # after changing the API
 CI (GitHub Actions) runs lint, type checks, tests on SQLite and on Postgres, and a Docker build on every push. Commits follow Conventional Commits.
 
 ## Deploy (Render + Supabase, free tiers)
-1. Supabase: new project; copy Project Settings > Database > Connection string > **Session pooler** URI.
-2. Render: New > Blueprint, pick this repo (`render.yaml`), fill in `DATABASE_URL`, `GEMINI_API_KEY` and `SEED_USER_PASSWORD`. `SECRET_KEY` is generated, and the app link for emails comes from Render automatically.
-3. Open the URL. Migrations, products and demo users are set up on first start. `/health` is the liveness check, `/ready` checks the database.
+1. Supabase: new project, then **Connect** > **Session pooler** and copy the URI. Put the database password in place of the password placeholder.
+2. Render: either **New > Blueprint** with this repo (`render.yaml`), or **New > Web Service** from this repo, which builds the `Dockerfile` and needs no start command. Set these environment variables:
+
+| Name | Value |
+|---|---|
+| `APP_ENV` | `production` |
+| `DATABASE_URL` | the Supabase session pooler URI |
+| `GEMINI_API_KEY` | your Gemini key |
+| `SEED_USER_PASSWORD` | password for the demo users |
+| `SECRET_KEY` | random text of 32+ characters |
+| `PYTHON_VERSION` | `3.12.8` (only for the non-Docker runtime) |
+
+3. Open the URL. Migrations, products and demo users are set up on first start. `/health` is the liveness check, `/ready` checks the database and schema version.
+
+If `DATABASE_URL` is missing outside production, the app falls back to a local SQLite file; with `APP_ENV=production` it refuses to start instead, so a missing setting is caught at once.
 
 The free Render service sleeps when idle; the first request after a break takes about a minute.
 
