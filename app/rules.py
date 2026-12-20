@@ -32,6 +32,14 @@ def norm(text: str | None) -> str:
     return re.sub(r"\s+", " ", (text or "").lower()).strip(" .,:;")
 
 
+BRAND_PREFIX_RE = re.compile(r"^\s*pilgrim\b[\s:|.,-]*", re.IGNORECASE)
+
+
+def without_brand(text: str) -> str:
+    """The brand logo is not part of the product name; drop it if the reader included it."""
+    return BRAND_PREFIX_RE.sub("", text or "", count=1)
+
+
 def similarity(a: str, b: str) -> float:
     """0.0 to 1.0. 'Niacinamde' vs 'Niacinamide' is about 0.95."""
     return SequenceMatcher(None, norm(a), norm(b)).ratio()
@@ -133,7 +141,7 @@ class CheckInput:
 @rule
 def product_name(c: CheckInput) -> list[Issue]:
     name = c.ex.product_name
-    if name is None or not name.text.strip():
+    if name is None or not without_brand(name.text).strip():
         return [Issue("1.1", "MISSING_PRODUCT_NAME", "No product name found", "FRONT")]
     if c.product is None:
         return [
@@ -144,9 +152,10 @@ def product_name(c: CheckInput) -> list[Issue]:
                 name.panel,
             )
         ]
-    if norm(name.text) == norm(c.product.name):
+    printed = without_brand(name.text)
+    if norm(printed) == norm(c.product.name):
         return []
-    if similarity(name.text, c.product.name) >= 0.85:
+    if similarity(printed, c.product.name) >= 0.85:
         return [
             Issue(
                 "2.2",
@@ -577,7 +586,7 @@ def match_product(ex: Extraction, products: Sequence[ProductLike]) -> ProductLik
     """Find the product by its name on the pack. Closest match, so a typo still finds the product."""
     if ex.product_name is None or not products:
         return None
-    printed = ex.product_name.text
+    printed = without_brand(ex.product_name.text)
     best = max(products, key=lambda p: similarity(printed, p.name))
     return best if similarity(printed, best.name) >= 0.75 else None
 

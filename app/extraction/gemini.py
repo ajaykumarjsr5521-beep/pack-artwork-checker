@@ -23,7 +23,7 @@ Copy the text EXACTLY as printed, letter for letter. Do NOT correct spelling mis
 do NOT fill in anything that is not printed, and use null or [] for anything missing.
 
 Return only JSON with these keys:
-- product_name: {text, panel, text_height_px}
+- product_name: {text, panel, text_height_px}; the product name only, without the brand logo or brand name
 - variant: the line under the product name, or null
 - claims: list of marketing claims / bullet points
 - net_quantity: list of {text, panel, text_height_px}, one item for every place a net quantity is printed

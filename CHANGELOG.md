@@ -2,6 +2,10 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+### Fixed
+- A brand name read in front of the product name ("PILGRIM Rosemary Hair Growth Oil") no longer counts as a spelling error; the reading prompt also asks for the name without the brand. Found on the first live upload, where the fallback model included the brand.
+
 ## [1.2.0] - 2026-12-20
 ### Added
 - Fallback models (`GEMINI_FALLBACK_MODELS`) when the main Gemini model stays overloaded.

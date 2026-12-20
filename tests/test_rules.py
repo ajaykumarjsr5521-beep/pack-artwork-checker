@@ -49,6 +49,14 @@ def test_misspelled_name_still_finds_the_product():
     assert product.code == "P3"
 
 
+def test_brand_name_in_front_of_product_name_is_not_a_spelling_error():
+    data = dict(FIXTURES["A02"])
+    data["product_name"] = {"text": "PILGRIM Rosemary Hair Growth Oil", "panel": "FRONT"}
+    product, issues = run_rules(Extraction.model_validate(data), PRODUCTS)
+    assert product.code == "P2"
+    assert not [i for i in issues if i.rule_id in ("1.1", "2.2") and "Product name" in i.detail]
+
+
 def test_unknown_product_is_reported_and_generic_rules_still_run():
     data = dict(FIXTURES["A01"])
     data["product_name"] = {"text": "Lavender Night Balm", "panel": "FRONT"}
