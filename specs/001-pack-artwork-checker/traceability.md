@@ -25,3 +25,4 @@
 | FR-034 CSV | `test_workflow.py::test_export_matches_brief_format`, `test_unseen_artwork_does_not_crash` |
 | FR-040/041 login, roles | `conftest.py::login`, `test_setup.py::test_api_needs_login`, `test_workflow.py::test_reviewers_cannot_upload` |
 | NFR-001 key not in URL | `test_extraction.py::test_reads_valid_answer_and_sends_key_in_header` |
+| NFR-005 migrations match models | `test_migrations.py::test_migrations_create_every_table`, `test_models_and_migrations_agree` |

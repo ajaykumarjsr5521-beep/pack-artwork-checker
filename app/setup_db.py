@@ -1,15 +1,18 @@
-"""Creates the tables and applies Postgres-only protections. Safe to run more than once."""
+"""Brings the database schema up to date by running Alembic migrations. Safe to run on every start."""
 
-from sqlalchemy import text
+from alembic import command
+from alembic.config import Config
 
-from app import models  # noqa: F401  (imports the tables so create_all can see them)
 from app.config import BASE_DIR
-from app.db import IS_SQLITE, Base, engine
+from app.db import engine
+
+
+def alembic_config() -> Config:
+    return Config(str(BASE_DIR / "alembic.ini"))
 
 
 def init_db() -> None:
-    Base.metadata.create_all(engine)
-    if not IS_SQLITE:
-        sql = (BASE_DIR / "db" / "postgres_audit_guard.sql").read_text()
-        with engine.begin() as conn:
-            conn.execute(text(sql))
+    config = alembic_config()
+    with engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.upgrade(config, "head")

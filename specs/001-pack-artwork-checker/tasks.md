@@ -38,9 +38,9 @@ Status: [x] done · [ ] to do. Each task names the requirements it serves.
 - [x] 1.5 GitHub Actions: lint, type check, tests on SQLite and on a Postgres service
 
 ## Phase 2: Migrations (NFR-005)
-- [ ] 2.1 Alembic set up; initial migration with partial index and audit trigger
-- [ ] 2.2 App start runs migrations instead of create_all
-- [ ] 2.3 Test: migrated schema matches the models
+- [x] 2.1 Alembic set up; initial migration with partial index and audit trigger
+- [x] 2.2 App start runs migrations instead of create_all
+- [x] 2.3 Test: migrated schema matches the models
 
 ## Phase 3: Hardening (NFR-001, NFR-005)
 - [ ] 3.1 pydantic-settings with validation; refuse default secret in production

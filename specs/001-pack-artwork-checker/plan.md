@@ -22,7 +22,7 @@ Layers: HTTP (api/web) -> services (workflow, checking, audit) -> data (SQLAlche
 |---|---|---|
 | Language/framework | Python 3.12, FastAPI | Django, Node/Express |
 | Data | SQLAlchemy 2 ORM, Postgres 16 (Supabase), SQLite for tests | MongoDB, raw SQL |
-| Migrations | Alembic (Phase 2) | create_all at startup (v1) |
+| Migrations | Alembic, run on every start | create_all at startup (v1, replaced) |
 | Vision | Gemini Flash over REST (`httpx`) | OpenAI vision, Cloud Vision OCR, Tesseract |
 | Validation | Pydantic v2 | manual dict checks |
 | Settings | pydantic-settings (Phase 3) | os.getenv |

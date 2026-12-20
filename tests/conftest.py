@@ -60,11 +60,15 @@ def fake_extractor(monkeypatch):
 @pytest.fixture()
 def client(fake_extractor):
     from fastapi.testclient import TestClient
+    from sqlalchemy import text
 
     from app.db import Base, engine
     from app.main import app
 
+    # Start every test from an empty database; startup then runs the migrations.
     Base.metadata.drop_all(engine)
+    with engine.begin() as conn:
+        conn.execute(text("DROP TABLE IF EXISTS alembic_version"))
     with TestClient(app) as c:  # "with" runs the startup code (tables, products, demo users)
         yield c
 
