@@ -11,3 +11,7 @@ tests/test.db
 # never commit personal notes
 INTERVIEW_PREP.md
 *.local.md
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/

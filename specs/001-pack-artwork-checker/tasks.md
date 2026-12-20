@@ -31,11 +31,11 @@ Status: [x] done · [ ] to do. Each task names the requirements it serves.
 - [x] 0.1 Constitution, spec with FR/NFR and acceptance criteria, plan, data model, tasks, traceability
 
 ## Phase 1: Quality tooling and CI (NFR-004)
-- [ ] 1.1 `pyproject.toml`: project metadata, pytest, ruff, mypy, coverage config
-- [ ] 1.2 Split runtime and dev requirements
-- [ ] 1.3 Fix lint, format and type findings
-- [ ] 1.4 pre-commit hooks
-- [ ] 1.5 GitHub Actions: lint, type check, tests on SQLite and on a Postgres service
+- [x] 1.1 `pyproject.toml`: project metadata, pytest, ruff, mypy, coverage config
+- [x] 1.2 Split runtime and dev requirements
+- [x] 1.3 Fix lint, format and type findings
+- [x] 1.4 pre-commit hooks
+- [x] 1.5 GitHub Actions: lint, type check, tests on SQLite and on a Postgres service
 
 ## Phase 2: Migrations (NFR-005)
 - [ ] 2.1 Alembic set up; initial migration with partial index and audit trigger
