@@ -7,3 +7,7 @@ __pycache__/
 .venv/
 venv/
 tests/test.db
+
+# never commit personal notes
+INTERVIEW_PREP.md
+*.local.md
