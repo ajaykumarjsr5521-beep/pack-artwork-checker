@@ -95,6 +95,9 @@ If `DATABASE_URL` is missing outside production, the app falls back to a local S
 
 The free Render service sleeps when idle; the first request after a break takes about a minute.
 
+## Demo helper
+`python scripts/approve_chain.py` signs in as each reviewer in turn and approves the latest version of an artwork (A02 by default) on the live app, so the full chain can be shown in a minute. It asks for the demo users' password without showing it, or reads `SEED_USER_PASSWORD` from the environment. Use `--base-url http://127.0.0.1:8000` for a local run and `--code` for another artwork.
+
 ## Layout
 | Path | What |
 |---|---|
