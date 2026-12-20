@@ -56,23 +56,32 @@ class ExtractionError(Exception):
     """The model could not be reached or did not return usable data."""
 
 
+class _Overloaded(Exception):
+    """A model stayed busy (429/5xx or network errors) through all its retries."""
+
+
 class GeminiExtractor:
     def __init__(
         self,
         api_key: str,
         model: str,
         client: httpx.Client | None = None,
-        max_attempts: int = 3,
+        max_attempts: int = 4,
         sleep=time.sleep,
         thinking_level: str = "",
+        fallback_models: list[str] | None = None,
     ):
         if not api_key:
             raise ExtractionError("GEMINI_API_KEY is not set")
         self.api_key = api_key
         self.model_name = model
+        # Tried in order only when the main model stays overloaded (429/5xx) after its retries.
+        self.fallback_models = [m for m in (fallback_models or []) if m and m != model]
+        self.last_model = model  # the model that actually answered the last call
         self.thinking_level = thinking_level
         self.last_usage: dict = {}  # token counts of the last call, for the cost estimate
-        self.client = client or httpx.Client(timeout=60)
+        # Reading an image can take a while when the service is busy: allow 2 minutes per answer.
+        self.client = client or httpx.Client(timeout=httpx.Timeout(120.0, connect=10.0))
         self.max_attempts = max_attempts
         self.sleep = sleep
 
@@ -96,19 +105,31 @@ class GeminiExtractor:
         except ValidationError as e:
             raise ExtractionError(f"Model answer had the wrong shape: {e.errors()[:3]}") from e
 
-    # ---- HTTP with retries ---------------------------------------------
+    # ---- HTTP with retries and fallback models -----------------------------
     def _ask_for_json(self, parts: list[dict]) -> dict:
+        errors = []
+        for model in [self.model_name, *self.fallback_models]:
+            try:
+                data = self._ask_model(model, parts)
+            except _Overloaded as e:
+                errors.append(f"{model}: {e}")
+                continue  # this model is busy: try the next one
+            self.last_model = model
+            return data
+        raise ExtractionError("Gemini is overloaded; " + " | ".join(errors))
+
+    def _ask_model(self, model: str, parts: list[dict]) -> dict:
         # Ask for JSON only. Temperature stays at the model's default: Google advises against
         # lowering it on Gemini 3 models (it can cause looping).
         config: dict = {"responseMimeType": "application/json"}
         if self.thinking_level:
             config["thinkingConfig"] = {"thinkingLevel": self.thinking_level}
         body = {"contents": [{"parts": parts}], "generationConfig": config}
-        last_error = ""
+        last_error, retry_after = "", ""
         for attempt in range(1, self.max_attempts + 1):
             try:
                 resp = self.client.post(
-                    API_URL.format(model=self.model_name),
+                    API_URL.format(model=model),
                     headers={"x-goog-api-key": self.api_key},  # key in a header, never in the URL
                     json=body,
                 )
@@ -125,10 +146,15 @@ class GeminiExtractor:
                     return self._parse(payload)
                 last_error = f"HTTP {resp.status_code}: {resp.text[:200]}"
                 if resp.status_code not in RETRY_STATUS:
-                    break  # a 400 or 403 will not fix itself; don't retry
+                    # A 400 or 403 will not fix itself: no retry, no fallback.
+                    raise ExtractionError(f"Gemini request failed: {last_error}")
+                retry_after = resp.headers.get("retry-after", "")
             if attempt < self.max_attempts:
-                self.sleep(2 ** (attempt - 1))  # wait 1s, then 2s
-        raise ExtractionError(f"Gemini request failed after {attempt} attempt(s): {last_error}")
+                # Exponential backoff (2s, 4s, 8s), or the server's own Retry-After if it gives one.
+                wait = float(retry_after) if retry_after.isdigit() else 2.0**attempt
+                self.sleep(min(wait, 30.0))
+            retry_after = ""
+        raise _Overloaded(f"failed after {self.max_attempts} attempts: {last_error}")
 
     @staticmethod
     def _parse(payload: dict) -> dict:
@@ -152,5 +178,8 @@ def get_extractor():
     if not settings.gemini_api_key:
         return None
     return GeminiExtractor(
-        settings.gemini_api_key, settings.gemini_model, thinking_level=settings.gemini_thinking_level
+        settings.gemini_api_key,
+        settings.gemini_model,
+        thinking_level=settings.gemini_thinking_level,
+        fallback_models=[m.strip() for m in settings.gemini_fallback_models.split(",")],
     )

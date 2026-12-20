@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     # Vision model used to read the artwork (Google Gemini).
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.8-flash"
+    # Used in order when the main model stays overloaded. Comma separated; empty = no fallback.
+    gemini_fallback_models: str = "gemini-3.6-flash"
     # How much the model "thinks" first. Reading a label needs little; less is faster and cheaper.
     # Empty = the model's default (for models without this setting).
     gemini_thinking_level: str = "low"

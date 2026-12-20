@@ -1,10 +1,12 @@
 """Builds output/check_results.csv for A01-A12 straight from the image files, and compares it
 with my hand-made answer key. Needs GEMINI_API_KEY in .env.
 
-    python -m app.export_results
+    python -m app.export_results           # re-uses readings already saved in output/extractions/
+    python -m app.export_results --fresh   # reads every image again
 """
 
 import csv
+import hashlib
 import json
 import re
 import sys
@@ -12,6 +14,7 @@ from collections import Counter
 
 from app.config import BASE_DIR, DATA_DIR
 from app.extraction.gemini import ExtractionError, get_extractor
+from app.extraction.schema import Extraction
 from app.models import Product
 from app.reports import rows_for_findings, to_csv
 from app.rules import run_rules
@@ -45,6 +48,16 @@ def compare(rows: list[list[str]]) -> None:
     print(f"Caught {caught} of {caught + missed} expected problems; {false_alarms} extra findings.")
 
 
+def load_saved(path, sha256: str) -> Extraction | None:
+    """A reading saved by an earlier run of the same image, or None."""
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text())
+    if "extraction" in data:  # current format: only re-used if the image is unchanged
+        return Extraction.model_validate(data["extraction"]) if data.get("sha256") == sha256 else None
+    return Extraction.model_validate(data)  # first-run format (no fingerprint)
+
+
 def main() -> int:
     extractor = get_extractor()
     if extractor is None:
@@ -56,18 +69,23 @@ def main() -> int:
     )
     (OUTPUT / "extractions").mkdir(parents=True, exist_ok=True)
     rows = []
+    fresh = "--fresh" in sys.argv
     for path in files:
         code = path.name[:3]
-        try:
-            extraction = extractor.extract(path.read_bytes(), "image/png")
-        except ExtractionError as e:
-            print(f"{code}: could not read ({e})")
-            rows.append([code, "CHECK_FAILED", str(e)])
-            continue
-        # Saved so I can see exactly what the model read when a result looks wrong.
-        (OUTPUT / "extractions" / f"{code}.json").write_text(
-            json.dumps(extraction.model_dump(), indent=2, ensure_ascii=False)
-        )
+        image = path.read_bytes()
+        saved = OUTPUT / "extractions" / f"{code}.json"
+        extraction = None if fresh else load_saved(saved, hashlib.sha256(image).hexdigest())
+        if extraction is None:
+            try:
+                extraction = extractor.extract(image, "image/png")
+            except ExtractionError as e:
+                print(f"{code}: could not read ({e})")
+                rows.append([code, "CHECK_FAILED", str(e)])
+                continue
+            # Saved so I can see exactly what the model read, and so a re-run doesn't pay again.
+            record = {"sha256": hashlib.sha256(image).hexdigest(), "model": extractor.last_model,
+                      "extraction": extraction.model_dump()}
+            saved.write_text(json.dumps(record, indent=2, ensure_ascii=False))
         _, issues = run_rules(extraction, products, claim_checker=extractor)
         rows += rows_for_findings(code, issues)
         print(f"{code}: {sum(1 for i in issues if i.severity == 'ERROR')} problems")

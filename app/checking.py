@@ -37,7 +37,11 @@ def run_check(db: Session, version: ArtworkVersion) -> CheckRun:
             raise ExtractionError("GEMINI_API_KEY is not set, so the artwork could not be read")
         run.model_name = extractor.model_name
         data = cached_extraction(db, version.sha256, extractor.model_name)
-        extraction = Extraction.model_validate(data) if data else extractor.extract(version.content, version.mime_type)
+        if data:
+            extraction = Extraction.model_validate(data)
+        else:
+            extraction = extractor.extract(version.content, version.mime_type)
+            run.model_name = getattr(extractor, "last_model", extractor.model_name)  # a fallback may have answered
         tokens = {} if data else dict(getattr(extractor, "last_usage", {}) or {})
 
         products = db.scalars(select(Product)).all()
