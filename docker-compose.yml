@@ -1,0 +1,33 @@
+# Local development with Postgres: docker compose up --build
+# Then open http://127.0.0.1:8000 (demo users use SEED_USER_PASSWORD, "demo-password" by default).
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: checker
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d checker"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://app:app@db:5432/checker
+      APP_ENV: development
+      SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:-demo-password}
+    ports: ["8000:8000"]
+
+volumes:
+  pgdata:

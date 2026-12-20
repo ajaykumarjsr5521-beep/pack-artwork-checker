@@ -53,8 +53,8 @@ Status: [x] done · [ ] to do. Each task names the requirements it serves.
 - [x] 4.2 Tests with a mock HTTP transport
 
 ## Phase 5: Containers (NFR-006)
-- [ ] 5.1 Dockerfile (slim, non-root, healthcheck)
-- [ ] 5.2 docker-compose with Postgres for local development
+- [x] 5.1 Dockerfile (slim, non-root, healthcheck)
+- [x] 5.2 docker-compose with Postgres for local development
 
 ## Phase 6: Docs and release
 - [ ] 6.1 Generate `contracts/openapi.json`; test that it matches the app

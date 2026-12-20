@@ -30,7 +30,7 @@ Layers: HTTP (api/web) -> services (workflow, checking, audit) -> data (SQLAlche
 | Auth | PBKDF2 + HMAC-signed tokens (stdlib) | OAuth/SSO, JWT library |
 | Email | Resend REST API, optional; log-only without a key | SMTP, SendGrid |
 | Quality | pytest, ruff (lint + format), mypy, pre-commit, GitHub Actions (Phase 1) | flake8 + black + isort |
-| Runtime | Render free web service; Docker image (Phase 5) | Railway, Fly.io |
+| Runtime | Render free web service; Docker image (slim, non-root, healthcheck); Compose with Postgres for local work | Railway, Fly.io |
 
 ## Key design decisions
 Full table with reasons: `BUILD_LOG.md`, section 3. The load-bearing ones:

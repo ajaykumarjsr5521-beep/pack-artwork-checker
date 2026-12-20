@@ -67,7 +67,7 @@ Pack artwork is reviewed by design, brand, regulatory, quality and the print ven
 - **NFR-003 Cost:** a check costs under ₹1 of model usage; free tiers for hosting and database.
 - **NFR-004 Quality:** automated tests for every FR; CI runs lint, type checks and tests on SQLite and Postgres for every push.
 - **NFR-005 Operability:** schema changes through versioned migrations; structured logs with a request ID; health and readiness endpoints.
-- **NFR-006 Portability:** runs locally with SQLite, with Docker Compose and Postgres, or on Render + Supabase. *(Docker: Phase 5)*
+- **NFR-006 Portability:** runs locally with SQLite, with Docker Compose and Postgres, or on Render + Supabase.
 - **NFR-007 Usability:** a reviewer can use it without training: clear status labels, whose turn it is, and only the actions they are allowed to take.
 
 ## 6. Out of scope (v1)
