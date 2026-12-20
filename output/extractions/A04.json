@@ -1,0 +1,70 @@
+{
+  "product_name": {
+    "text": "Rosemary Anti Hair Fall\nShampoo",
+    "panel": "FRONT",
+    "text_height_px": 42.0
+  },
+  "variant": "with Biotin",
+  "claims": [
+    "Strengthens hair",
+    "Reduces hair fall due to breakage",
+    "Sulphate-mild formula",
+    "Cures hair fall in 2 weeks",
+    "100% guaranteed results"
+  ],
+  "net_quantity": [
+    {
+      "text": "200 ml",
+      "panel": "FRONT",
+      "text_height_px": 17.0
+    },
+    {
+      "text": "Net Qty: 200 ml",
+      "panel": "BACK",
+      "text_height_px": 13.0
+    }
+  ],
+  "mrp": {
+    "text": "MRP Rs 399.00 (Inclusive of all taxes)",
+    "panel": "BACK",
+    "text_height_px": 14.0
+  },
+  "tax_inclusive_text": "(Inclusive of all taxes)",
+  "batch_label": "Batch No.:",
+  "batch_no": "PGB2611A",
+  "mfg_date": "11/2026",
+  "expiry_label": "Use before:",
+  "expiry_date": "10/2028",
+  "manufacturer_name": "Sunline Cosmetics Pvt. Ltd.",
+  "manufacturer_address": "Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+  "marketed_by": "Marketed by: Pilgrim (mock), 5th Floor, Sample Business Park, Andheri East, Mumbai 400069",
+  "licence_no": "MH/COS/2024/1187",
+  "customer_care_email": "care@example.com",
+  "customer_care_phone": "1800-000-0000 (Mon-Sat, 10am-6pm)",
+  "ingredients": [
+    "Aqua",
+    "Sodium Laureth Sulfate",
+    "Cocamidopropyl Betaine",
+    "Rosmarinus Officinalis Leaf Extract",
+    "Biotin",
+    "Panthenol",
+    "Sodium Chloride",
+    "Sodium Benzoate."
+  ],
+  "ingredients_text_height_px": 12.0,
+  "headings": [
+    "DIRECTIONS",
+    "INGREDIENTS",
+    "CAUTION"
+  ],
+  "directions": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+  "caution": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+  "other_text": [
+    "A04 - FRONT",
+    "PILGRIM",
+    "A04 - BACK",
+    "Mfg. Date: 11/2026",
+    "Mfg. Lic. No.: MH/COS/2024/1187",
+    "Customer care: care@example.com | 1800-000-0000 (Mon-Sat, 10am-6pm)"
+  ]
+}

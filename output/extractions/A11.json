@@ -1,0 +1,73 @@
+{
+  "sha256": "436c7f559a6e2e75f3af0c24db7458c173b8fdf57ceb148d0bfdfefb9dea4e68",
+  "model": "gemini-3.6-flash",
+  "extraction": {
+    "product_name": {
+      "text": "Red Vine Face Serum",
+      "panel": "FRONT",
+      "text_height_px": 28.0
+    },
+    "variant": "with Resveratrol & Niacinamide",
+    "claims": [
+      "Boosts radiance",
+      "Lightweight, non-sticky",
+      "Suitable for all skin types"
+    ],
+    "net_quantity": [
+      {
+        "text": "30 ml",
+        "panel": "FRONT",
+        "text_height_px": 14.0
+      },
+      {
+        "text": "30 ml",
+        "panel": "BACK",
+        "text_height_px": 10.0
+      }
+    ],
+    "mrp": {
+      "text": "MRP Rs 649.00",
+      "panel": "BACK",
+      "text_height_px": 4.0
+    },
+    "tax_inclusive_text": null,
+    "batch_label": "Batch No.:",
+    "batch_no": "PGB2611A",
+    "mfg_date": "11/2026",
+    "expiry_label": "Use before:",
+    "expiry_date": "10/2028",
+    "manufacturer_name": "Sunline Cosmetics Pvt. Ltd.",
+    "manufacturer_address": "Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+    "marketed_by": "Marketed by: Pilgrim (mock), 5th Floor, Sample Business Park, Andheri East, Mumbai 400069",
+    "licence_no": "MH/COS/2024/1187",
+    "customer_care_email": "care@example.com",
+    "customer_care_phone": "1800-000-0000",
+    "ingredients": [
+      "Aqua",
+      "Glycerin",
+      "Niacinamide",
+      "Vitis Vinifera (Red Vine) Extract",
+      "Resveratrol",
+      "Sodium Hyaluronate",
+      "Phenoxyethanol",
+      "Ethylhexylglycerin"
+    ],
+    "ingredients_text_height_px": 9.0,
+    "headings": [
+      "DIRECTIONS",
+      "INGREDIENTS",
+      "CAUTION"
+    ],
+    "directions": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+    "caution": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+    "other_text": [
+      "PILGRIM",
+      "A11 - FRONT",
+      "A11 - BACK",
+      "Net Qty: 30 ml",
+      "Mfg. Date: 11/2026",
+      "Mfg. Lic. No.: MH/COS/2024/1187",
+      "Customer care: care@example.com | 1800-000-0000 (Mon-Sat, 10am-6pm)"
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "sha256": "7866cb7995e43d0b567a7f4b867c63349d0d23080ea08a46c274bd4e6b835fc6",
+  "model": "gemini-3.6-flash",
+  "extraction": {
+    "product_name": {
+      "text": "Rosemary Hair Growth Oil",
+      "panel": "FRONT",
+      "text_height_px": 42.0
+    },
+    "variant": "with Biotin & Castor Oil",
+    "claims": [
+      "Nourishes the scalp",
+      "Reduces hair breakage",
+      "Non-greasy formula"
+    ],
+    "net_quantity": [
+      {
+        "text": "200 g",
+        "panel": "FRONT",
+        "text_height_px": 20.0
+      },
+      {
+        "text": "200 g",
+        "panel": "BACK",
+        "text_height_px": 14.0
+      }
+    ],
+    "mrp": {
+      "text": "MRP Rs 449.00",
+      "panel": "BACK",
+      "text_height_px": 15.0
+    },
+    "tax_inclusive_text": "(Inclusive of all taxes)",
+    "batch_label": "Batch No.:",
+    "batch_no": "PGB2611A",
+    "mfg_date": "11/2026",
+    "expiry_label": "Use before:",
+    "expiry_date": "10/2028",
+    "manufacturer_name": "Sunline Cosmetics Pvt. Ltd.",
+    "manufacturer_address": "Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+    "marketed_by": "Pilgrim (mock), 5th Floor, Sample Business Park, Andheri East, Mumbai 400069",
+    "licence_no": "MH/COS/2024/1187",
+    "customer_care_email": "care@example.com",
+    "customer_care_phone": "1800-000-0000",
+    "ingredients": [
+      "Ricinus Communis (Castor) Seed Oil",
+      "Rosmarinus Officinalis (Rosemary) Leaf Oil",
+      "Cocos Nucifera Oil",
+      "Biotin",
+      "Tocopherol"
+    ],
+    "ingredients_text_height_px": 14.0,
+    "headings": [
+      "DIRECTIONS",
+      "INGREDIENTS",
+      "CAUTION"
+    ],
+    "directions": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+    "caution": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+    "other_text": [
+      "A09 - FRONT",
+      "PILGRIM",
+      "A09 - BACK",
+      "Net Qty: 200 g",
+      "Batch No.: PGB2611A",
+      "Mfg. Date: 11/2026",
+      "Use before: 10/2028",
+      "Manufactured by: Sunline Cosmetics Pvt. Ltd., Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+      "Mfg. Lic. No.: MH/COS/2024/1187",
+      "Marketed by: Pilgrim (mock), 5th Floor, Sample Business Park, Andheri East, Mumbai 400069",
+      "Customer care: care@example.com | 1800-000-0000 (Mon-Sat, 10am-6pm)"
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "sha256": "e2f0379bee586bf8951e2f73deaf5540ce5a393b1dbc732db9635b2344f8a9a1",
+  "model": "gemini-3.6-flash",
+  "extraction": {
+    "product_name": {
+      "text": "Korean Rice Face Wash",
+      "panel": "FRONT",
+      "text_height_px": 28.0
+    },
+    "variant": "with Rice Water",
+    "claims": [
+      "Gentle daily cleanser",
+      "Soap free",
+      "Leaves skin soft"
+    ],
+    "net_quantity": [
+      {
+        "text": "100 ml",
+        "panel": "FRONT",
+        "text_height_px": 14.0
+      },
+      {
+        "text": "Net Qty: 100 ml",
+        "panel": "BACK",
+        "text_height_px": 10.0
+      }
+    ],
+    "mrp": {
+      "text": "MRP Rs 349.00",
+      "panel": "BACK",
+      "text_height_px": 11.0
+    },
+    "tax_inclusive_text": "(Inclusive of all taxes)",
+    "batch_label": "Batch No.:",
+    "batch_no": "PGB2611A",
+    "mfg_date": "11/2026",
+    "expiry_label": "Use before:",
+    "expiry_date": "10/2028",
+    "manufacturer_name": null,
+    "manufacturer_address": null,
+    "marketed_by": "Marketed by: Pilgrim (mock), 5th Floor, Sample Business Park, Andheri East, Mumbai 400069",
+    "licence_no": null,
+    "customer_care_email": null,
+    "customer_care_phone": null,
+    "ingredients": [
+      "Aqua",
+      "Sodium Cocoyl Glycinate",
+      "Oryza Sativa (Rice) Extract",
+      "Glycerin",
+      "Cocamidopropyl Betaine",
+      "Sodium Benzoate"
+    ],
+    "ingredients_text_height_px": 10.0,
+    "headings": [
+      "DIRECTIONS",
+      "INGREDIENTS",
+      "CAUTION"
+    ],
+    "directions": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+    "caution": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+    "other_text": [
+      "PILGRIM",
+      "A10 - FRONT",
+      "A10 - BACK",
+      "Mfg. Date: 11/2026"
+    ]
+  }
+}

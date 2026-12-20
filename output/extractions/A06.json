@@ -1,0 +1,68 @@
+{
+  "product_name": {
+    "text": "Matte Sunscreen SPF 50",
+    "panel": "FRONT",
+    "text_height_px": 28.0
+  },
+  "variant": "PA++++, broad spectrum",
+  "claims": [
+    "SPF 50 PA++++",
+    "No white cast",
+    "Matte finish"
+  ],
+  "net_quantity": [
+    {
+      "text": "50 g",
+      "panel": "FRONT",
+      "text_height_px": 14.0
+    },
+    {
+      "text": "Net Qty: 50 g",
+      "panel": "BACK",
+      "text_height_px": 9.0
+    }
+  ],
+  "mrp": {
+    "text": "MRP Rs 499.00 (Inclusive of all taxes)",
+    "panel": "BACK",
+    "text_height_px": 10.0
+  },
+  "tax_inclusive_text": "(Inclusive of all taxes)",
+  "batch_label": null,
+  "batch_no": null,
+  "mfg_date": "11/2026",
+  "expiry_label": null,
+  "expiry_date": null,
+  "manufacturer_name": "Sunline Cosmetics Pvt. Ltd.",
+  "manufacturer_address": "Plot 14, MIDC Phase 2, Taloja, Raigad 410208, Maharashtra",
+  "marketed_by": "Marketed by: Pilgrim (mock), 5th Floor, Sample Business Park, Andheri East, Mumbai 400069",
+  "licence_no": "MH/COS/2024/1187",
+  "customer_care_email": "care@example.com",
+  "customer_care_phone": "1800-000-0000",
+  "ingredients": [
+    "Aqua",
+    "Ethylhexyl Methoxycinnamate",
+    "Zinc Oxide",
+    "Titanium Dioxide",
+    "Glycerin",
+    "Silica",
+    "Niacinamide",
+    "Phenoxyethanol."
+  ],
+  "ingredients_text_height_px": 8.0,
+  "headings": [
+    "DIRECTIONS",
+    "INGREDIENTS",
+    "CAUTION"
+  ],
+  "directions": "Apply 2-3 drops on clean skin or scalp. Use daily. For external use only.",
+  "caution": "Do a patch test before use. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
+  "other_text": [
+    "A06 - FRONT",
+    "PILGRIM",
+    "A06 - BACK",
+    "Mfg. Date: 11/2026",
+    "Mfg. Lic. No.: MH/COS/2024/1187",
+    "Customer care: care@example.com | 1800-000-0000 (Mon-Sat, 10am-6pm)"
+  ]
+}
