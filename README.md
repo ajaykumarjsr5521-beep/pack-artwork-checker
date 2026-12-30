@@ -4,8 +4,6 @@
 
 Checks pack artwork against labelling rules and the product master in seconds, then takes each version through a five-step human approval chain with a history nobody can quietly change.
 
-**Live:** https://pack-artwork-checker.onrender.com (free tier, so the first visit after a quiet spell takes about a minute to wake up).
-
 Built for Pilgrim's build challenge, track 03. `BUILD_LOG.md` explains how it works and why; `specs/` holds the requirements it was built from.
 
 ## What it does
